@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mochila Mágica — área da criança</title>
+    <meta
+      name="description"
+      content="Prévia pública da área da criança da Mochila Mágica: Início, Anos, Habilidades e página de ano."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./console.css" />
+    <link rel="stylesheet" href="./avatar.css" />
+    <link rel="stylesheet" href="./armario.css" />
+    <link rel="stylesheet" href="./conhecimento.css" />
+    <link rel="stylesheet" href="./trilha.css" />
+    <link rel="icon" href="./assets/logo-selo-circulo.png" type="image/png" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar console-hud console-hud-gear-only" aria-label="Controles da prévia">
+        <details class="console-gear">
+          <summary class="console-gear-btn" aria-label="Ajustes sensoriais">
+            <img class="console-gear-icon" src="./assets/ord-build-004/imagens/icone-engrenagem-hud.png" alt="" width="28" height="28" />
+          </summary>
+          <div class="console-controls" data-console-controls></div>
+        </details>
+        <span class="console-stars visually-hidden" data-console-score role="img" aria-label="Estrelas acumuladas: 0">
+          <span aria-hidden="true">★</span> <span data-console-score-value aria-hidden="true">0</span>
+        </span>
+        <nav class="nav visually-hidden" aria-label="Área da criança">
+          <a href="#/inicio" data-page="inicio">Início</a>
+          <a href="#/anos" data-page="anos">Anos</a>
+          <a href="#/habilidades" data-page="habilidades">Habilidades</a>
+          <a href="#/jogos" data-page="jogos">Jogos</a>
+        </nav>
+      </header>
+
+      <main id="app-root" class="main"></main>
+    </div>
+
+    <audio loop preload="none" src="./assets/ord-ps-007/v01/audio/trilha-magica-fundo.mp3" data-console-trilha></audio>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./lib/mm-experiencia.js" data-unlock="manual"></script>
+    <script src="./main.js" type="module"></script>
+  </body>
+</html>

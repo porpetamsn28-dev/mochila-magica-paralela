@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Conferência de telas · Mochila Mágica</title>
+<style>
+body{margin:0;background:#203041;color:#fff;font:15px system-ui}
+main{display:flex;align-items:start;gap:16px;padding:14px;flex-wrap:wrap}
+section{display:grid;gap:6px}
+iframe{border:none;background:#1a242e;display:block}
+button{padding:8px;color:inherit;border:1px solid #fff6;background:#fff1;border-radius:12px}
+main.lote{zoom:.48}
+.lote section{width:375px;font-size:21px}
+nav{display:flex;flex-wrap:wrap;padding:8px 14px;gap:10px}
+</style>
+<nav><button>Celulares</button><button>Computador</button><button>Trilha</button><button>Áreas</button><button>Atividades 1 a 12</button><button>Atividades 13 a 24</button><button>Personagens e peças</button></nav>
+<main></main>
+<script type="module">
+import {catalogo, abrirDoCatalogo} from "./catalogo.js";
+function montar(grande){
+  const main=document.querySelector("main");
+  main.replaceChildren();
+  const lote=grande===4||grande===5;
+  main.classList.toggle("lote",lote);
+  const inicio=(grande-4)*12;
+  const atividades=catalogo.slice(inicio,inicio+12).map(c=>[375,667,c.id,abrirDoCatalogo(c)]);
+  const areas=[[375,667,"Habilidades","habilidades"],[390,844,"Avatar","avatar"],[375,667,"Amigos","multiplayer"]];
+  for(const [w,h,titulo,rota] of grande===6?[[390,844,"Personagens","personagens"],[390,844,"Peças","pecas"],[375,667,"Meu avatar","avatar"]]:lote?atividades:grande===3?areas:grande===2?[[375,667,"Trilha do Tesouro","trilha"]]:grande?[[1440,900,"Início","inicio"]]:[[375,667,"Início","inicio"],[390,844,"3º ano","ano/3?mat=matematica"],[375,667,"Palavra Secreta","jogo/palavra-secreta?ano=3&materia=matematica"]]){
+    const section=document.createElement("section"),frame=document.createElement("iframe"),aviso=document.createElement("span");
+    frame.width=w;frame.height=h;frame.title=titulo;frame.src=lote?rota:"./#/"+rota;
+    const medir=()=>{
+      const d=frame.contentDocument;
+      if(!d)return;
+      const doc=d.querySelector("iframe:not([hidden])")?.contentDocument||d;
+      if(lote){
+        const alertas=[];
+        if(!d.querySelector("#frame[data-ready]")||!doc.getElementById("mm-quiz-style")?.sheet) alertas.push("estilo pendente");
+        if(!d.documentElement.dataset.arvore) alertas.push("sem árvore");
+        if([ ...doc.images,...d.images ].some(img=>img.clientWidth&&!img.naturalWidth)) alertas.push("ver imagem");
+        if(doc.documentElement.scrollWidth>w || d.documentElement.scrollWidth>w) alertas.push("largura");
+        if(!doc.body?.innerText.trim()) alertas.push("sem texto");
+        aviso.textContent=titulo+" · "+(alertas.join(", ")||"carregada");
+        return;
+      }
+      aviso.textContent=titulo+" · "+w+" × "+h+" · conteúdo "+doc.documentElement.scrollWidth+" × "+doc.documentElement.scrollHeight;
+    };
+    frame.onload=()=>{
+      medir();
+      const observer=new ResizeObserver(medir);
+      observer.observe(frame.contentDocument.body);
+      const filho=frame.contentDocument.querySelector("#frame");
+      if(filho?.contentDocument?.body) observer.observe(filho.contentDocument.body);
+      if(lote) frame.contentWindow.setTimeout(medir,1800);
+    };
+    section.append(aviso,frame);main.append(section);
+  }
+}
+document.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>montar(i));
+montar(false);
+</script>
+</html>

@@ -1,0 +1,311 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sílabas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: caderno pautado; uma coluna, um desafio por vez; texto de apoio e ilustração antes; explicação depois da resposta */
+:root{
+  --bg:#F3F1FA; --card:#FFFFFF; --fg:#1F2240; --muted:#5D6185;
+  --pen:#C2347A; --pen-ink:#FFFFFF; --ruled:#C9D7F2; --line:#DCDDEE; --sun:#F2A93B;
+  --ok:#2E8B4E; --ok-bg:#E1F4E6; --bad:#D9483B; --bad-bg:#FCE6E3; --sel:#FCE4F0; --paper:#FFFDF6;
+  --display:"Fredoka",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17182A; --card:#222439; --fg:#ECEDFA; --muted:#A9ACCC; --pen:#F06BAA; --pen-ink:#2A0C1B; --ruled:#36406A; --line:#383B58; --sun:#F2B04F;
+  --ok:#6BD48C; --ok-bg:#1C3A24; --bad:#FF8075; --bad-bg:#45231F; --sel:#4A2138; --paper:#27283A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17182A; --card:#222439; --fg:#ECEDFA; --muted:#A9ACCC; --pen:#F06BAA; --pen-ink:#2A0C1B; --ruled:#36406A; --line:#383B58; --sun:#F2B04F;
+  --ok:#6BD48C; --ok-bg:#1C3A24; --bad:#FF8075; --bad-bg:#45231F; --sel:#4A2138; --paper:#27283A; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:600px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-size:1.9rem;margin:0;text-wrap:balance}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.score{font-family:var(--display);background:var(--sun);color:#3A2600;padding:6px 14px;border-radius:999px;font-weight:600;font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media (max-width:460px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tab{min-width:0;font:600 .85rem var(--display);padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.tab[aria-selected="true"]{border-color:var(--pen);background:var(--pen);color:var(--pen-ink)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 33px,var(--ruled) 33px 34px);background-position:0 12px}
+.card>*{position:relative}
+.progress{font:600 .85rem var(--display);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--sun)} .dot.now{outline:2px solid var(--pen);outline-offset:2px}
+.kind{align-self:flex-start;font:600 .8rem var(--display);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.pic{font-size:3.2rem;line-height:1.15;text-align:center;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 8px;letter-spacing:.06em}
+.pic small{display:block;font:600 .85rem var(--body);letter-spacing:0;color:var(--muted);margin-top:6px}
+.story{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.story summary{font:600 1rem var(--display);cursor:pointer;color:var(--pen)}
+.story p{margin:8px 0 0}
+.story mark{background:var(--sel);color:inherit;border-radius:4px;padding:0 3px;font-weight:700}
+.sentence{font-size:1.25rem;font-weight:600;margin:0;text-wrap:pretty;background:var(--card)}
+.blank{display:inline-block;min-width:4em;border-bottom:3px solid var(--pen);text-align:center;color:var(--ok);font-family:var(--display)}
+.hint{color:var(--muted);font-size:.95rem;margin:0;background:var(--card)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{font:600 1.05rem var(--display);padding:12px 10px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--fg);cursor:pointer;text-align:center;min-width:0;overflow-wrap:anywhere}
+.btn:focus-visible,.tab:focus-visible,.next:focus-visible,.syl:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn.sel{background:var(--sel);border-color:var(--pen)}
+.btn:disabled{cursor:default}
+.sylrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.syl{font:700 1.6rem var(--display);min-width:3.2rem;padding:12px 12px;border-radius:14px;border:2.5px dashed var(--pen);background:var(--paper);color:var(--fg);cursor:pointer}
+.syl.ok{background:var(--ok-bg);border:2.5px solid var(--ok);color:var(--ok)}
+.syl.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.syl:disabled{cursor:default}
+.big-word{font:700 2.2rem var(--display);text-align:center;margin:0;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:10px}
+.big-word small{display:block;font:600 2.2rem var(--body);font-size:2.4rem}
+.cats{display:grid;gap:8px}
+.cols{display:grid;gap:8px}
+.colbox{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.colbox b{font:600 .78rem var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--pen)}
+.colbox div{font-weight:600;overflow-wrap:anywhere}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.order{display:flex;flex-direction:column;gap:8px}
+.list{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;background:var(--card)}
+.list li{font-weight:600}
+.list span{color:var(--muted);font-weight:400}
+.msg{font-weight:700;min-height:1.5em;margin:0;background:var(--card)}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.panel{background:var(--ok-bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.panel p{margin:0}
+.lbl{font:600 .78rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin:0}
+.lbl.s{color:var(--pen);margin:0 0 6px}
+.next{font:700 1.1rem var(--display);padding:14px;border-radius:14px;border:0;background:var(--pen);color:var(--pen-ink);cursor:pointer}
+.end{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;background:var(--card)}
+.big{font:700 3rem var(--display);margin:0;font-variant-numeric:tabular-nums}
+.end .next{width:100%}
+.study{display:flex;flex-direction:column;gap:14px}
+.study section{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.study p{margin:0}
+.study h2{font:700 1.2rem var(--display);margin:0;color:var(--pen)}
+.pos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.pos div{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;min-width:0}
+.pos b{display:block;font:700 1.05rem var(--display);overflow-wrap:anywhere}
+.pos u{text-decoration:none;color:var(--pen);border-bottom:3px solid var(--pen)}
+.pos small{color:var(--muted);font-size:.8rem}
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.tbl td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.tbl td:first-child{white-space:nowrap}
+.tbl td:last-child{font-weight:700}
+@media (prefers-reduced-motion:no-preference){.btn,.syl{transition:transform .1s}.btn:active,.syl:active{transform:scale(.96)}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Sílabas</h1>
+    <div class="score" id="score">⭐ 0</div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="ts" role="tab" aria-selected="true">Estudar</button>
+    <button class="tab" id="t0" role="tab" aria-selected="false">Sílaba tônica</button>
+    <button class="tab" id="t1" role="tab" aria-selected="false">Desafio</button>
+  </div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+const OX="Oxítona", PA="Paroxítona", PR="Proparoxítona";
+const TON=[OX,PA,PR];
+const texts=[
+ null,
+ null
+];
+const sets=[
+ [ // SÍLABA TÔNICA
+  {t:"choice",img:"🔊",cap:"A sílaba que a gente fala mais forte",q:"Sílaba tônica é a sílaba que…",a:"falamos com mais força",opts:["tem mais letras","sempre tem acento","vem primeiro na palavra"],
+   exp:"Sílaba tônica é a sílaba falada mais forte. Fale “ca-NE-ca” batendo palmas: a palma mais forte é no NE."},
+  {t:"syl",img:"💡",cap:"lâmpada",syls:["lâm","pa","da"],k:0,
+   exp:"LÂM-pa-da. A sílaba forte é a antepenúltima (3ª de trás para frente), então lâmpada é <b>proparoxítona</b>."},
+  {t:"syl",img:"☕",cap:"café",syls:["ca","fé"],k:1,
+   exp:"ca-FÉ. A sílaba forte é a última, então café é <b>oxítona</b>."},
+  {t:"syl",img:"🍽️",cap:"caneca",syls:["ca","ne","ca"],k:1,
+   exp:"ca-NE-ca. A sílaba forte é a penúltima, então caneca é <b>paroxítona</b>."},
+  {t:"syl",img:"🐦‍⬛",cap:"urubu",syls:["u","ru","bu"],k:2,
+   exp:"u-ru-BU. A sílaba forte é a última: <b>oxítona</b>. Repare que a oxítona pode não ter acento!"},
+  {t:"syl",img:"🚗",cap:"automóvel",syls:["au","to","mó","vel"],k:2,
+   exp:"au-to-MÓ-vel. A sílaba forte é a penúltima: <b>paroxítona</b>. Conte sempre de trás para frente: vel (última), mó (penúltima)."},
+  {t:"syl",img:"⚓",cap:"âncora",syls:["ân","co","ra"],k:0,
+   exp:"ÂN-co-ra. Sílaba forte na antepenúltima: <b>proparoxítona</b>."},
+  {t:"syl",img:"🤗",cap:"carinho",syls:["ca","ri","nho"],k:1,
+   exp:"ca-RI-nho. Sílaba forte na penúltima: <b>paroxítona</b>. Cuidado: “nho” é uma sílaba só."},
+  {t:"sort",q:"Classifique cada palavra.",cats:TON,
+   items:[["sofá","🛋️",0],["pêssego","🍑",2],["mesada","💰",1],["dominó","🎲",0],["números","🔢",2],["prato","🍽️",1],["lampião","🏮",0],["estojo","✏️",1],["matemática","➗",2],["chafariz","⛲",0]],
+   exp:"Oxítonas: so-FÁ, do-mi-NÓ, lam-pi-ÃO, cha-fa-RIZ. Paroxítonas: me-SA-da, PRA-to, es-TO-jo. Proparoxítonas: PÊS-se-go, NÚ-me-ros, ma-te-MÁ-ti-ca."},
+  {t:"match",q:"Ligue cada nome à posição da sílaba tônica.",pairs:[["Oxítona","última sílaba"],["Paroxítona","penúltima sílaba"],["Proparoxítona","antepenúltima sílaba"]],
+   exp:"Truque: conte de trás para frente. 1ª de trás = última (oxítona), 2ª = penúltima (paroxítona), 3ª = antepenúltima (proparoxítona)."},
+  {t:"choice",img:"🇧🇷",cap:"Bra-sil",q:"A palavra “Brasil” é…",a:OX,opts:[PA,PR,"Monossílaba"],
+   exp:"Bra-SIL: a sílaba forte é a última, então é <b>oxítona</b>."},
+  {t:"choice",img:"✍️",q:"Qual destas palavras é proparoxítona?",a:"fósforo",opts:["recorde","juiz","abajur"],
+   exp:"FÓS-fo-ro tem a sílaba forte na antepenúltima. Recorde (re-COR-de) é paroxítona; juiz (ju-IZ) e abajur (a-ba-JUR) são oxítonas."},
+  {t:"choice",img:"🔍",q:"Toda palavra proparoxítona tem acento. Verdadeiro ou falso?",a:"Verdadeiro",opts:["Falso"],
+   exp:"Verdadeiro! Todas as proparoxítonas levam acento: lâmpada, pêssego, fósforo, âncora, matemática. É uma ótima pista na prova!"}
+ ],
+ [ // REVISÃO
+  {t:"sort",q:"Quantas sílabas tem cada palavra?",cats:["1 sílaba (monossílaba)","2 sílabas (dissílaba)","3 sílabas (trissílaba)","4 ou mais (polissílaba)"],
+   items:[["sol","☀️",0],["pé","🦶",0],["bola","⚽",1],["casa","🏠",1],["caneca","☕",2],["tapete","🧶",2],["borboleta","🦋",3],["matemática","➗",3]],
+   exp:"Sol (1), pé (1); bo-la (2), ca-sa (2); ca-ne-ca (3), ta-pe-te (3); bor-bo-le-ta (4), ma-te-má-ti-ca (5)."},
+  {t:"order",q:"Monte a palavra colocando as sílabas na ordem certa.",img:"🦋",items:[["bor",""],["bo",""],["le",""],["ta",""]],
+   exp:"bor-bo-le-ta → <b>borboleta</b>. Tem 4 sílabas e a tônica é LE (penúltima): paroxítona."},
+  {t:"syl",img:"🦋",cap:"borboleta",syls:["bor","bo","le","ta"],k:2,
+   exp:"bor-bo-LE-ta: sílaba forte na penúltima, então é <b>paroxítona</b>. A maioria das palavras do português é paroxítona!"},
+  {t:"choice",img:"🧩",q:"Qual palavra é oxítona E tem acento?",a:"dominó",opts:["mesada","pêssego","caneca"],
+   exp:"do-mi-NÓ: tônica na última sílaba (oxítona) e com acento. Mesada e caneca são paroxítonas; pêssego é proparoxítona."},
+  {t:"choice",img:"🏮",q:"Quantas sílabas tem “lampião” e qual é a tônica?",a:"3 sílabas, tônica ÃO",opts:["2 sílabas, tônica LAM","3 sílabas, tônica PI","4 sílabas, tônica ÃO"],
+   exp:"lam-pi-ÃO: 3 sílabas e a forte é a última, então é oxítona."}
+ ]
+];
+
+const study=`<div class="study">
+<p class="sentence">📖 Resumo para a prova</p>
+<section><h2>1. Sílaba tônica</h2>
+<p>É a sílaba que falamos <b>mais forte</b>. Dica: fale a palavra batendo palmas, como se estivesse chamando alguém: “ca-NE-ca!”.</p>
+<p>Conte as sílabas <b>de trás para frente</b>:</p>
+<div class="pos">
+ <div><b>ca-<u>FÉ</u></b><small>última<br>Oxítona</small></div>
+ <div><b>ca-<u>NE</u>-ca</b><small>penúltima<br>Paroxítona</small></div>
+ <div><b><u>LÂM</u>-pa-da</b><small>antepenúltima<br>Proparoxítona</small></div>
+</div>
+<p>⭐ Toda <b>proparoxítona</b> tem acento: lâmpada, pêssego, fósforo, âncora, matemática.</p>
+<p>⚠️ Nem toda oxítona tem acento: urubu, juiz, abajur, Brasil, chafariz.</p></section>
+<section><h2>2. Número de sílabas</h2>
+<table class="tbl">
+<tr><td>1 sílaba</td><td>sol, pé, mar</td><td>monossílaba</td></tr>
+<tr><td>2 sílabas</td><td>bo-la, ca-sa</td><td>dissílaba</td></tr>
+<tr><td>3 sílabas</td><td>ca-ne-ca, ta-pe-te</td><td>trissílaba</td></tr>
+<tr><td>4 ou mais</td><td>bor-bo-le-ta</td><td>polissílaba</td></tr>
+</table></section>
+<button class="next" id="start">Estudei! Começar o quiz →</button></div>`;
+
+let cur=-1;
+const st=sets.map(()=>({i:0,res:[]}));
+const storyOpen=texts.map(t=>t?t.open:false);
+let local={};
+const card=document.getElementById('card');
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function updScore(){document.getElementById('score').textContent='⭐ '+st.reduce((t,s)=>t+s.res.filter(x=>x).length,0)}
+const kinds={choice:"Escolha a resposta",match:"Ligue",order:"Coloque em ordem",syl:"Toque na sílaba mais forte",sort:"Classifique"};
+const pic=q=>q.img?`<div class="pic" role="img" aria-label="${q.cap||''}">${q.img}${q.cap&&q.t!=='syl'?`<small>${q.cap}</small>`:''}</div>`:'';
+
+function storyHTML(){
+  const tx=texts[cur]; if(!tx) return '';
+  return `<details class="story" id="story"${storyOpen[cur]?' open':''}><summary>${tx.title}</summary>${tx.html}</details>`;
+}
+function render(){
+  document.querySelectorAll('.tab').forEach((t,k)=>t.setAttribute('aria-selected',k-1===cur));
+  if(cur===-1){card.innerHTML=study;document.getElementById('start').onclick=()=>{cur=0;render()};return}
+  const steps=sets[cur], s=st[cur];
+  const dots=steps.map((_,k)=>`<span class="dot ${s.res[k]===true?'ok':s.res[k]===false?'bad':''} ${k===s.i?'now':''}"></span>`).join('');
+  if(s.i>=steps.length){
+    const ok=s.res.filter(x=>x).length;
+    const msg=ok===steps.length?'Perfeito! Parabéns! 🎉':ok>=steps.length-2?'Muito bem! 👏':'Boa! Vamos treinar de novo? 💪';
+    card.innerHTML=`<div class="dots">${dots}</div><div class="end"><p class="big">${ok}/${steps.length}</p><p class="sentence">${msg}</p>
+      <p class="hint">Uma estrela para cada desafio feito sem errar.</p>
+      <button class="next" id="again">Jogar de novo</button>${cur<sets.length-1?`<button class="next" id="go">Próxima parte →</button>`:''}</div>`;
+    document.getElementById('again').onclick=()=>{st[cur]={i:0,res:[]};updScore();render()};
+    const g=document.getElementById('go'); if(g) g.onclick=()=>{cur++;render()};
+    return;
+  }
+  const q=steps[s.i]; local={mist:0};
+  let head=`<div class="progress">Desafio ${s.i+1} de ${steps.length}</div><div class="dots">${dots}</div>${storyHTML()}<span class="kind">${kinds[q.t]}</span>`;
+  let body='';
+  if(q.t==='choice'){
+    const p=q.q.split('___');
+    const sent=p.length===2?`${p[0]}<span class="blank" id="blank">?</span>${p[1]}`:q.q;
+    body=`${pic(q)}<p class="sentence">${sent}</p><div class="opts">${shuffle([q.a,...q.opts]).map((o,k)=>`<button class="btn" id="c${k}" data-v="${o}">${o}</button>`).join('')}</div>`;
+  }else if(q.t==='syl'){
+    body=`${pic(q)}<p class="sentence" style="text-align:center">Qual é a sílaba mais forte de <b>${q.cap}</b>?</p>
+      <div class="sylrow">${q.syls.map((x,k)=>`<button class="syl" id="s${k}" data-i="${k}">${x}</button>`).join('')}</div>`;
+  }else if(q.t==='sort'){
+    body=`<p class="sentence">${q.q}</p><div class="big-word" id="bw"></div>
+      <div class="cats">${q.cats.map((c,k)=>`<button class="btn" id="k${k}" data-i="${k}">${c}</button>`).join('')}</div>
+      <div class="cols" style="grid-template-columns:repeat(${Math.min(q.cats.length,3)},minmax(0,1fr))">${q.cats.map((c,k)=>`<div class="colbox"><b>${c.split(' (')[0]}</b><div id="col${k}"></div></div>`).join('')}</div>`;
+  }else if(q.t==='match'){
+    const right=shuffle(q.pairs.map((p,k)=>[k,p[1]]));
+    body=`<p class="sentence">${q.q}</p><p class="hint">Toque numa opção da esquerda e depois na da direita.</p>
+      <div class="match"><div class="col">${q.pairs.map((p,k)=>`<button class="btn" id="l${k}" data-i="${k}">${p[0]}</button>`).join('')}</div>
+      <div class="col">${right.map(([k,txt])=>`<button class="btn" id="r${k}" data-i="${k}">${txt}</button>`).join('')}</div></div>
+      <ul class="list" id="done"></ul>`;
+  }else{
+    body=`${pic(q)}<p class="sentence">${q.q}</p>
+      <div class="sylrow" id="ord">${shuffle(q.items.map((it,k)=>[k,it[0]])).map(([k,txt])=>`<button class="syl" id="o${k}" data-i="${k}">${txt}</button>`).join('')}</div>
+      <p class="big-word" id="built">&nbsp;</p>`;
+  }
+  card.innerHTML=head+body+`<p class="msg" id="msg"></p><div class="panel" id="panel" hidden></div>
+    <button class="next" id="next" hidden>${s.i===steps.length-1?'Ver resultado':'Próximo →'}</button>`;
+  const d=document.getElementById('story'); if(d) d.addEventListener('toggle',()=>{storyOpen[cur]=d.open});
+  document.getElementById('next').onclick=()=>{s.i++;render()};
+  ({choice:bindChoice,syl:bindSyl,sort:bindSort,match:bindMatch,order:bindOrder})[q.t](q);
+}
+function msg(ok,t){const m=document.getElementById('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+function wrong(b,keep){b.classList.add('bad');local.mist++;msg(false,'Ops! Tente outra vez 🙂');if(!keep)setTimeout(()=>b.classList.remove('bad'),700)}
+function finish(q){
+  const s=st[cur]; s.res[s.i]=local.mist===0; updScore();
+  msg(true,local.mist===0?'Correto! ✅':'Isso! Agora acertou ✅');
+  const p=document.getElementById('panel');
+  p.innerHTML=`<p class="lbl">💡 Explicação</p><p>${q.exp}</p>`;
+  p.hidden=false; document.getElementById('next').hidden=false;
+}
+function bindChoice(q){
+  card.querySelectorAll('.opts .btn').forEach(b=>b.onclick=()=>{
+    if(b.dataset.v===q.a){b.classList.add('ok');card.querySelectorAll('.opts .btn').forEach(x=>x.disabled=true);
+      const bl=document.getElementById('blank'); if(bl) bl.textContent=q.a; finish(q);}
+    else {wrong(b,true); b.disabled=true;}
+  });
+}
+function bindSyl(q){
+  card.querySelectorAll('.syl').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i===q.k){b.classList.add('ok');card.querySelectorAll('.syl').forEach(x=>x.disabled=true);finish(q);}
+    else {wrong(b,true); b.disabled=true;}
+  });
+}
+function bindSort(q){
+  const items=shuffle(q.items); let n=0;
+  const bw=document.getElementById('bw');
+  const show=()=>{const it=items[n];bw.innerHTML=`<small>${it[1]}</small>${it[0]}`};
+  show();
+  card.querySelectorAll('.cats .btn').forEach(b=>b.onclick=()=>{
+    if(n>=items.length) return;
+    const it=items[n];
+    if(+b.dataset.i===it[2]){
+      document.getElementById('col'+it[2]).insertAdjacentHTML('beforeend',`<div>${it[0]}</div>`);
+      n++; msg(true,'Boa! 👍');
+      if(n===items.length){bw.innerHTML='🎉';card.querySelectorAll('.cats .btn').forEach(x=>x.disabled=true);finish(q);} else show();
+    } else wrong(b);
+  });
+}
+function bindMatch(q){
+  let sel=null, n=0;
+  const L=card.querySelectorAll('[id^="l"]'), R=card.querySelectorAll('[id^="r"]');
+  L.forEach(b=>b.onclick=()=>{L.forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.i;msg(true,'')});
+  R.forEach(b=>b.onclick=()=>{
+    if(sel===null){msg(false,'Primeiro toque numa opção da esquerda 👈');return}
+    if(b.dataset.i===sel){
+      const l=document.getElementById('l'+sel); l.classList.remove('sel');
+      [l,b].forEach(x=>{x.classList.add('ok');x.disabled=true});
+      document.getElementById('done').insertAdjacentHTML('beforeend',`<li>${q.pairs[sel][0]} = ${q.pairs[sel][1]}</li>`);
+      sel=null; n++; msg(true,'Boa! 👍');
+      if(n===q.pairs.length) finish(q);
+    } else wrong(b);
+  });
+}
+function bindOrder(q){
+  let next=0; const built=document.getElementById('built');
+  card.querySelectorAll('#ord .syl').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i===next){
+      b.hidden=true;
+      built.textContent=q.items.slice(0,next+1).map(x=>x[0]).join('-');
+      next++; msg(true,'Boa! 👍');
+      if(next===q.items.length){built.textContent=q.items.map(x=>x[0]).join('');finish(q);}
+    } else wrong(b);
+  });
+}
+document.getElementById('ts').onclick=()=>{cur=-1;render()};
+[0, 1].forEach(k=>document.getElementById('t'+k).onclick=()=>{cur=k;render()});
+render();
+</script>
+
+</body></html>

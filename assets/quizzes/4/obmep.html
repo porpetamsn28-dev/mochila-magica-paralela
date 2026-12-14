@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rumo à OBMEP – 4º ano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#EEF0FA; --card:#FFFFFF; --fg:#1C2B33; --muted:#566A74;
+  --cor:#2F6FB3; --cor-ink:#FFFFFF; --sun:#F2A93B; --line:#D5E2E8;
+  --ok:#2E8B4E; --ok-bg:#E1F4E6; --bad:#D9483B; --bad-bg:#FCE6E3; --sel:#FFF1D6; --paper:#FBFCF7; --mark:#FFE58A;
+  --display:"Fredoka",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.45}
+.wrap{max-width:600px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;color:var(--cor)}
+h1 small{display:block;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.score{font-family:var(--display);background:var(--sun);color:#3A2600;padding:6px 14px;border-radius:999px;font-weight:600;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tab{min-width:0;font:600 .82rem var(--display);padding:8px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;line-height:1.15}
+.tab span{display:block;font-size:1.2rem}
+.tab[aria-selected="true"]{border-color:var(--cor);background:var(--cor);color:var(--cor-ink)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:13px}
+.progress{font:600 .82rem var(--display);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--sun)} .dot.lrn{background:#B9C2F0} .dot.now{outline:2px solid var(--cor);outline-offset:2px}
+.kind{align-self:flex-start;font:600 .8rem var(--display);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.kind.learn{background:var(--cor);color:#fff;border-color:var(--cor)}
+.pic{font-size:2.2rem;line-height:1.3;text-align:center;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:8px;overflow-wrap:anywhere}
+.pic small{display:block;font:600 .9rem var(--body);color:var(--muted)}
+.story{font-size:1.15rem;font-weight:600;margin:0;text-wrap:pretty}
+.story mark{background:transparent;border-radius:6px;padding:0 2px;transition:background .4s}
+.story mark.on{background:var(--mark);box-shadow:0 0 0 2px var(--mark)}
+.hint{color:var(--muted);font-size:.93rem;margin:0}
+.key{background:var(--sel);border:1.5px dashed var(--sun);border-radius:12px;padding:8px 12px;margin:0;font-weight:600}
+.passos{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.passos li{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px}
+.passos li b{font-family:var(--display)}
+.passos .ic{font-size:1.6rem;line-height:1}
+.step{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--paper)}
+.step.done{border-color:var(--ok)}
+.step .q{margin:0;font-weight:700}
+.step .lb{font:600 .75rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cor)}
+.final{border-color:var(--cor);background:#fff}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.btn{font:600 1rem var(--body);padding:11px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;text-align:left;min-width:0;overflow-wrap:anywhere}
+.opts.row .btn{text-align:center;white-space:nowrap;padding:11px 6px;font-family:var(--display);font-size:1.1rem}
+.btn .lt{font-family:var(--display);color:var(--cor);margin-right:6px}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn:disabled{cursor:default}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numf{width:5em;font:700 1.3rem var(--display);text-align:center;border:2.5px solid var(--sun);border-radius:12px;padding:4px 0;background:#fff;color:var(--fg)}
+.numf.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.numf.bad{border-color:var(--bad);background:var(--bad-bg)}
+.unit{font-weight:700;color:var(--muted)}
+.check{font:700 1rem var(--display);padding:9px 18px;border-radius:12px;border:0;background:var(--ok);color:#fff;cursor:pointer}
+.check:disabled{opacity:.45;cursor:default}
+.fb{margin:0;font-weight:700;min-height:0}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.help{align-self:center;font:700 1rem var(--display);padding:10px 16px;border-radius:14px;border:2px dashed var(--cor);background:#fff;color:var(--cor);cursor:pointer}
+.panel{background:var(--ok-bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.panel p{margin:0}
+.panel.miss{background:var(--sel)}
+.lbl{font:600 .78rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin:0}
+.panel.miss .lbl{color:#9A5B00}
+.next{font:700 1.1rem var(--display);padding:14px;border-radius:14px;border:0;background:var(--cor);color:var(--cor-ink);cursor:pointer}
+.end{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.big{font:700 3rem var(--display);margin:0}
+.end .next{width:100%}
+.again{font:700 1rem var(--display);padding:10px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;width:100%}
+@media (max-width:440px){.card{padding:13px}.wrap{padding-left:10px;padding-right:10px}.tab{font-size:.72rem}.story{font-size:1.08rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1><small>4º ano · construção de raciocínio</small>Rumo à OBMEP</h1>
+    <div class="score" id="score">⭐ 0</div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+/* ===== Cartões de aprender (iguais em todos os anos) ===== */
+const li=(ic,t,d)=>`<li><span class="ic">${ic}</span><div><b>${t}</b><br>${d}</div></li>`;
+const APRENDER={
+  passos:(extra='')=>({learn:true,title:'Os 4 passos do detetive 🕵️',html:`<p class="key">Problema de matemática é um mistério. O detetive não sai fazendo conta: primeiro ele investiga!</p><ol class="passos">
+    ${li('🔍','1. Achar a pergunta','O que eu preciso descobrir? A pergunta termina com <b>?</b>')}
+    ${li('📌','2. Separar os dados','Quais números importam? Tem algum sobrando?')}
+    ${li('🗺️','3. Fazer um plano','Juntar, tirar, repetir ou repartir? Desenhar ajuda!')}
+    ${li('✅','4. Resolver e conferir','A resposta combina com a pergunta?')}</ol>${extra}`}),
+  pega:(itens='')=>({learn:true,title:'Pegadinhas: o detetive desconfia! 🪤',html:`<p class="key">Muitas perguntas têm armadilhas. Quem lê com calma não cai.</p><ul class="passos">
+    ${li('🧩','Número sobrando','Nem todo número do texto entra na conta.')}
+    ${li('🔄','"A mais" que vira menos','"Ana tem 3 a mais que Bia" quer dizer que <b>Bia tem menos</b>.')}
+    ${li('❓','Pergunta trocada','"Quanto sobrou?" é diferente de "quanto gastou?". Leia a pergunta duas vezes.')}
+    ${itens}</ul>`}),
+  partes:(extra='')=>({learn:true,title:'Problema grande = problemas pequenos 🪜',html:`<p class="key">Quando o problema é grande, resolva uma parte de cada vez.</p><ol class="passos">
+    ${li('🤔','1. O que falta saber?','Que número eu ainda não sei e preciso descobrir antes?')}
+    ${li('✏️','2. Uma parte de cada vez','Resolva e anote o resultado de cada parte.')}
+    ${li('🔗','3. Use o resultado','O resultado de uma parte entra na próxima.')}
+    ${li('✅','4. Confira','Respondi exatamente o que a pergunta pediu?')}</ol>
+    <p class="hint">Tente sozinho primeiro. Se travar, aperte 🕵️ para resolver com os passos.</p>${extra}`}),
+  obmep:(extra='')=>({learn:true,title:'Como é a prova da OBMEP 🏆',html:`<p class="key">Na OBMEP Mirim são 15 questões com alternativas (A, B, C, D, E).</p><ul class="passos">
+    ${li('📖','Leia tudo','O texto, o desenho e todas as alternativas.')}
+    ${li('✏️','Rabisque','Desenhe, faça bolinhas, risquinhos, uma tabelinha.')}
+    ${li('❌','Elimine','Risque as alternativas que não fazem sentido.')}
+    ${li('🪤','Cuidado com as iscas','Os erros mais comuns aparecem como alternativa! Confira antes de marcar.')}</ul>${extra}`}),
+};
+const ETAPA_TIPO=['guiado','pega','partes','obmep'];
+
+/* ===== Conteúdo deste ano ===== */
+const ETAPAS=[
+/* ---------- 1. Os 4 passos (guiado) ---------- */
+[
+  APRENDER.passos('<p class="hint">No 4º ano (prova Mirim 2) os problemas têm números maiores, frações e mais etapas. Os passos continuam os mesmos!</p>'),
+  {g:1,pic:'🧢',tx:'Uma loja vendeu 148 bonés na segunda-feira e 37 bonés a menos na terça-feira. Quantos bonés a loja vendeu nos dois dias?',ask:'Quantos bonés a loja vendeu nos dois dias?',
+   st:[{c:'🔍 O que a pergunta quer saber?',o:['Quantos bonés na terça','Quantos bonés nos dois dias','Quantos bonés a menos'],a:1},
+       {c:'📌 "37 a menos" quer dizer que na terça a loja vendeu…',o:['148 + 37','148 − 37'],a:1},
+       {n:'🗺️ Quantos bonés na terça?',a:111}],
+   ans:259,u:'bonés',err:{111:'111 é só a terça. A pergunta é dos DOIS dias.',333:'Na terça vendeu 37 a MENOS: 148 − 37 = 111.',185:'Você somou 148 + 37. Mas 37 não é a venda da terça: é a diferença.'},
+   sol:['🔍 Pergunta: os dois dias.','📌 Terça: 148 − 37 = 111.','✅ 148 + 111 = <b>259 bonés</b>.']},
+  {g:1,pic:'🍕 (8 pedaços)',tx:'Uma pizza foi cortada em 8 pedaços iguais. Rui comeu 1/4 da pizza e Sara comeu 3 pedaços. Quantos pedaços sobraram?',ask:'Quantos pedaços sobraram?',
+   st:[{c:'🔍 O que a pergunta quer saber?',o:['Quantos pedaços Rui comeu','Quantos pedaços sobraram','Quantos pedaços Sara comeu'],a:1},
+       {n:'📌 1/4 de 8 pedaços é quantos pedaços? (8 ÷ 4)',a:2,no:'1/4 é dividir em 4 partes iguais e pegar 1: 8 ÷ 4.'},
+       {c:'🗺️ Qual é o plano?',o:['8 − 2 − 3','8 − 1 − 3','2 + 3'],a:0}],
+   ans:3,u:'pedaços',err:{4:'"1/4 da pizza" não é 1 pedaço: é 8 ÷ 4 = 2 pedaços.',5:'5 é quanto os dois COMERAM. A pergunta é quanto SOBROU.',2:'2 é o que Rui comeu.'},
+   sol:['📌 1/4 de 8 = 8 ÷ 4 = 2 pedaços (Rui).','🗺️ Comeram 2 + 3 = 5 pedaços.','✅ 8 − 5 = <b>3 pedaços</b>.']},
+  {g:1,pic:'🚗🏍️',tx:'Num estacionamento há só carros e motos. São 7 veículos e 22 rodas ao todo. Quantas motos há no estacionamento?',ask:'Quantas motos há no estacionamento?',
+   st:[{c:'🔍 O que a pergunta quer saber?',o:['Quantos carros','Quantas motos','Quantas rodas'],a:1},
+       {n:'🗺️ Imagine que os 7 fossem carros. Quantas rodas seriam?',a:28},
+       {n:'📌 Isso passa de 22 por quantas rodas?',a:6},
+       {n:'Trocar 1 carro por 1 moto tira 2 rodas. Quantas trocas tiram 6 rodas?',a:3}],
+   ans:3,u:'motos',err:{4:'4 é o número de CARROS. A pergunta é motos.',7:'7 é o total de veículos.',11:'Não dá para dividir as rodas assim: carros têm 4 rodas e motos 2.'},
+   sol:['🗺️ Se fossem 7 carros: 7 × 4 = 28 rodas.','📌 Passou 28 − 22 = 6 rodas.','Cada moto no lugar de carro tira 2 rodas: 6 ÷ 2 = 3.','✅ <b>3 motos</b>. Conferindo: 4 carros (16) + 3 motos (6) = 22 rodas ✔']},
+],
+/* ---------- 2. Pegadinhas ---------- */
+[
+  APRENDER.pega(li('🌳','Espaços e estacas','Em linha reta: estacas = espaços + 1. Em volta (contorno fechado): estacas = espaços.')+li('🐌','O último dia','Às vezes o último passo é diferente dos outros. Simule!')),
+  {g:1,pic:'🟩 lado 12 m',tx:'Para cercar um canteiro quadrado de 12 metros de lado, colocou-se uma estaca a cada 3 metros no contorno, inclusive nos cantos. Quantas estacas foram usadas?',ask:'Quantas estacas foram usadas?',
+   st:[{n:'📌 Quantos metros tem o contorno (perímetro) do quadrado?',a:48,no:'O quadrado tem 4 lados de 12 m.'},
+       {n:'Quantos espaços de 3 m cabem em 48 m?',a:16},
+       {c:'🗺️ No contorno fechado, a última estaca encontra a primeira. Então estacas =',o:['espaços + 1','espaços'],a:1}],
+   ans:16,u:'estacas',err:{17:'No contorno fechado, a última estaca é a mesma da primeira! Estacas = espaços.',20:'Cuidado: você contou cada canto duas vezes.',5:'Releia: as estacas vão em volta do canteiro todo, não só num lado.',4:'Releia: as estacas vão em volta do canteiro todo.'},
+   sol:['📌 Contorno: 4 × 12 = 48 m.','48 ÷ 3 = 16 espaços.','🧩 Contorno fechado: estacas = espaços.','✅ <b>16 estacas</b>.']},
+  {g:1,pic:'🎬',tx:'Uma sala de cinema tem 12 fileiras com 15 cadeiras cada. Numa sessão, 3/4 das fileiras ficaram cheias e as outras ficaram vazias. Quantas pessoas assistiram ao filme?',ask:'Quantas pessoas assistiram ao filme?',
+   st:[{n:'📌 1/4 de 12 fileiras é quantas fileiras?',a:3},{n:'Então 3/4 de 12 fileiras é quantas fileiras?',a:9},{c:'🗺️ Qual é o plano?',o:['9 × 15','12 × 15','3 × 15'],a:0}],
+   ans:135,u:'pessoas',err:{180:'180 é a sala inteira cheia. Só 3/4 das fileiras estavam cheias.',45:'45 é a parte VAZIA (3 fileiras).',9:'9 é o número de fileiras cheias. Cada uma tem 15 pessoas.'},
+   sol:['📌 1/4 de 12 = 3, então 3/4 de 12 = 9 fileiras.','✅ 9 × 15 = <b>135 pessoas</b>.']},
+  {g:1,pic:'🃏',tx:'Paulo tem 45 figurinhas a mais que Rita. Juntos, eles têm 135 figurinhas. Quantas figurinhas tem Rita?',ask:'Quantas figurinhas tem Rita?',
+   st:[{c:'📌 Se Paulo guardar as 45 figurinhas "a mais", os dois ficam com…',o:['quantidades iguais','quantidades diferentes'],a:0},
+       {n:'🗺️ Sem essas 45, quantas figurinhas ficam? (135 − 45)',a:90},
+       {n:'Divida os 90 igualmente entre os dois.',a:45}],
+   ans:45,u:'figurinhas',err:{90:'Faltou dividir por 2: os 90 são dos dois.',67:'Não é só dividir 135 por 2: Paulo tem 45 a mais.',68:'Não é só dividir 135 por 2: Paulo tem 45 a mais.'},
+   sol:['🗺️ Tirando os 45 a mais: 135 − 45 = 90.','90 ÷ 2 = 45 para cada um.','✅ Rita tem <b>45</b>. Paulo tem 45 + 45 = 90. Conferindo: 45 + 90 = 135 ✔']},
+  {g:1,pic:'🐌 poço de 5 m',tx:'Um caracol está no fundo de um poço de 5 metros. De dia ele sobe 3 metros e, à noite, escorrega 2 metros. Em qual dia ele chega ao topo e sai do poço?',ask:'Em qual dia ele chega ao topo e sai do poço?',
+   st:[{n:'No fim da 1ª noite, ele está a quantos metros do fundo?',a:1},{n:'No fim da 2ª noite, ele está a quantos metros?',a:2},{c:'No 3º dia ele sobe 3 metros a partir de 2. Ele…',o:['chega a 5 m e sai!','ainda não chega'],a:0}],
+   ans:3,u:'º dia',err:{5:'Pegadinha! No último dia ele chega ao topo e sai — nem escorrega mais. Simule dia a dia.',4:'Simule: dia 1 vai a 3 e cai para 1; dia 2 vai a 4 e cai para 2; dia 3…',2:'Simule com calma: no fim do 2º dia ele chega só a 4 metros.'},
+   sol:['Dia 1: sobe a 3 m, escorrega para 1 m.','Dia 2: sobe a 4 m, escorrega para 2 m.','Dia 3: sobe a 5 m → saiu!','✅ No <b>3º dia</b>.']},
+],
+/* ---------- 3. Por partes ---------- */
+[
+  APRENDER.partes(),
+  {pic:'✏️📦',tx:'Uma escola comprou 6 caixas de lápis, com 24 lápis em cada uma. Os lápis foram divididos igualmente entre 8 turmas. Quantos lápis cada turma recebeu?',ask:'Quantos lápis cada turma recebeu?',
+   st:[{n:'Quantos lápis a escola comprou? (6 × 24)',a:144},{n:'Quantos lápis para cada turma? (144 ÷ 8)',a:18}],
+   ans:18,u:'lápis',err:{144:'Faltou dividir entre as 8 turmas.',3:'Releia: são 6 caixas com 24 lápis.',30:'Releia: 6 caixas COM 24 lápis cada é 6 × 24.'},
+   sol:['1ª parte: 6 × 24 = 144 lápis.','2ª parte: 144 ÷ 8 = <b>18 lápis</b>.']},
+  {pic:'🏠➡️🏫',tx:'Mário saiu de casa às 13h50 e chegou à escola 25 minutos depois. A aula começou às 14h30. Quantos minutos ele esperou até a aula começar?',ask:'Quantos minutos ele esperou até a aula começar?',
+   st:[{n:'Ele chegou às 14h e quantos minutos?',a:15,no:'13h50 + 10 min = 14h00. Ainda faltam 15 dos 25 minutos.'},{n:'De 14h15 até 14h30 são quantos minutos?',a:15}],
+   ans:15,u:'minutos',err:{40:'Você contou de 13h50 até 14h30. Mas ele só chegou 25 minutos depois de sair.',25:'25 minutos é o tempo da viagem.',65:'Ele esperou menos que isso: chegou às 14h15.'},
+   sol:['1ª parte: 13h50 + 25 min = 14h15.','2ª parte: de 14h15 a 14h30 = <b>15 minutos</b>.']},
+  {pic:'🧃 caixa (6) = 15 reais · avulsa = 3 reais',tx:'Um mercado vende suco em caixas com 6 garrafas por 15 reais, ou cada garrafa avulsa por 3 reais. Quanto Lia economiza comprando 2 caixas em vez de 12 garrafas avulsas?',ask:'Quanto Lia economiza comprando 2 caixas em vez de 12 garrafas avulsas?',
+   st:[{n:'Quanto custam 12 garrafas avulsas?',a:36},{n:'Quanto custam 2 caixas?',a:30},{n:'Quanto ela economiza?',a:6}],
+   ans:6,u:'reais',err:{30:'30 é o preço das caixas. A pergunta é quanto ECONOMIZA (a diferença).',36:'36 é o preço das avulsas.',66:'Economizar é a diferença entre os preços, não a soma.'},
+   sol:['Avulsas: 12 × 3 = 36 reais.','Caixas: 2 × 15 = 30 reais.','✅ Economia: 36 − 30 = <b>6 reais</b>.']},
+  {pic:'🔵🟢🟡',tx:'Numa gincana, a equipe Amarela fez 26 pontos. A equipe Verde fez 14 pontos a menos que a Amarela. A equipe Azul fez o triplo dos pontos da Verde. Quantos pontos fez a Azul?',ask:'Quantos pontos fez a Azul?',
+   st:[{c:'Por qual equipe começar?',o:['Pela Amarela, que já sei','Pela Azul, que é a pergunta'],a:0,ok:'Isso! Começamos pelo que já sabemos.'},{n:'Pontos da Verde',a:12},{n:'Pontos da Azul (triplo da Verde)',a:36}],
+   ans:36,u:'pontos',err:{40:'A Verde fez 14 a MENOS que a Amarela: 26 − 14.',78:'O triplo é da VERDE, não da Amarela.',12:'12 são os pontos da Verde.',120:'A Verde fez 14 a MENOS que a Amarela: 26 − 14 = 12.'},
+   sol:['Verde: 26 − 14 = 12.','Azul: 3 × 12 = <b>36 pontos</b>.']},
+  {pic:'🟫 8 m × 15 m',tx:'Um terreno retangular tem 8 metros de largura e 15 metros de comprimento. O dono vai cercar o terreno todo, mas vai deixar um portão de 3 metros sem tela. Quantos metros de tela ele vai usar?',ask:'Quantos metros de tela ele vai usar?',
+   st:[{n:'Qual é o contorno (perímetro) do terreno? (8 + 15 + 8 + 15)',a:46},{n:'Tirando o portão, quantos metros de tela?',a:43}],
+   ans:43,u:'metros',err:{46:'Faltou descontar o portão.',120:'120 é a área (8 × 15). Cercar é o contorno.',23:'Você somou só 2 lados. O retângulo tem 4 lados.',20:'Você somou só 2 lados e tirou o portão. O retângulo tem 4 lados.',49:'O portão fica SEM tela: é para tirar.'},
+   sol:['Contorno: 8 + 15 + 8 + 15 = 46 m.','✅ Sem o portão: 46 − 3 = <b>43 metros</b>.']},
+],
+/* ---------- 4. Estilo OBMEP ---------- */
+[
+  APRENDER.obmep('<p class="hint">4º e 5º anos fazem a prova Mirim 2.</p>'),
+  {pic:'🔢',tx:'Quantos números de dois algarismos têm a soma dos algarismos igual a 5? (Exemplo: 23, porque 2 + 3 = 5.)',ask:'Quantos números de dois algarismos têm a soma dos algarismos igual a 5?',
+   abc:['4','5','6','3','10'],a:1,why:['Não esqueça do 50: 5 + 0 = 5.',,'05 não é um número de dois algarismos!','Faça a lista com calma: 14, 23, …','Faça a lista com calma: 14, 23, …'],
+   st:[{n:'Com 1 na frente: 14. Com 2: 23. Com 3: 32. Com 4: ?',a:41},{c:'E com 5 na frente?',o:['não tem','50'],a:1}],
+   sol:['Lista organizada: 14, 23, 32, 41, 50.','✅ São <b>5 números</b> (letra B).']},
+  {pic:'🏓 5 amigos',tx:'Num torneio, cada um dos 5 amigos jogou uma partida contra cada um dos outros, uma vez só. Quantas partidas foram jogadas?',ask:'Quantas partidas foram jogadas?',
+   abc:['10','20','25','5','15'],a:0,why:[,'Assim cada partida foi contada duas vezes (Ana×Beto e Beto×Ana).','Ninguém joga contra si mesmo!','Cada amigo jogou mais de uma partida.','Faça a lista sem repetir: 4 + 3 + 2 + 1.'],
+   st:[{n:'O 1º amigo joga contra quantos?',a:4},{n:'O 2º já jogou com o 1º. Ele joga com mais quantos?',a:3},{n:'Total: 4 + 3 + 2 + 1',a:10}],
+   sol:['1º: 4 partidas novas. 2º: 3 novas. 3º: 2. 4º: 1.','✅ 4 + 3 + 2 + 1 = <b>10 partidas</b> (letra A).']},
+  {pic:'🤔 ? × 3 + 7 = 31',tx:'Joana pensou num número, multiplicou por 3 e depois somou 7. Deu 31. Em que número ela pensou?',ask:'Em que número ela pensou?',
+   abc:['8','24','10','12','6'],a:0,why:[,'Faltou desfazer o "× 3": 24 ÷ 3.','Confira: 10 × 3 + 7 = 37.','Confira: 12 × 3 + 7 = 43.','Confira: 6 × 3 + 7 = 25.'],
+   st:[{c:'Para voltar, começamos pelo fim. O contrário de "somar 7" é…',o:['tirar 7','somar 7'],a:0},{n:'31 − 7 =',a:24},{n:'O contrário de "× 3" é "÷ 3". 24 ÷ 3 =',a:8}],
+   sol:['🔙 Fazendo o caminho de volta:','31 − 7 = 24 e 24 ÷ 3 = 8.','✔ Conferindo: 8 × 3 + 7 = 31.','✅ <b>8</b> (letra A).']},
+  {pic:'📅',tx:'Hoje é sábado. Que dia da semana será daqui a 100 dias?',ask:'Que dia da semana será daqui a 100 dias?',
+   abc:['Sábado','Domingo','Segunda','Terça','Quarta'],a:2,why:['Só seria sábado se 100 fosse da tabuada do 7.','Confira o resto de 100 ÷ 7.',,'Confira o resto de 100 ÷ 7.','Confira o resto de 100 ÷ 7.'],
+   st:[{c:'A cada 7 dias, o dia da semana…',o:['se repete','muda'],a:0},{n:'100 ÷ 7 = 14 semanas e sobram quantos dias?',a:2},{c:'Sábado + 2 dias =',o:['domingo','segunda'],a:1}],
+   sol:['📅 A cada 7 dias volta a ser sábado.','100 = 14 × 7 + 2. Depois de 98 dias é sábado de novo.','✅ Mais 2 dias: <b>segunda-feira</b> (letra C).']},
+  {pic:'⬜ 20 cm → ▫️ 5 cm',tx:'Uma folha quadrada de 20 cm de lado foi cortada em quadradinhos de 5 cm de lado. Quantos quadradinhos foram formados?',ask:'Quantos quadradinhos foram formados?',
+   abc:['4','16','8','20','100'],a:1,why:['4 é só uma fileira. São 4 fileiras de 4.',,'Desenhe a folha: são 4 fileiras com 4 quadradinhos.','20 é o lado da folha.','100 não: 20 × 5 não serve aqui.'],
+   st:[{n:'Quantos quadradinhos cabem num lado? (20 ÷ 5)',a:4},{n:'4 fileiras de 4 quadradinhos =',a:16}],
+   sol:['Num lado cabem 20 ÷ 5 = 4.','São 4 fileiras com 4 em cada.','✅ 4 × 4 = <b>16 quadradinhos</b> (letra B).']},
+  {pic:'🧦🧦 (5 azuis + 5 vermelhas)',tx:'Numa gaveta há 5 meias azuis e 5 meias vermelhas, misturadas. No escuro, quantas meias Pedro precisa tirar, no mínimo, para ter certeza de pegar 2 da mesma cor?',ask:'quantas meias Pedro precisa tirar, no mínimo, para ter certeza de pegar 2 da mesma cor?',
+   abc:['2','3','5','6','10'],a:1,why:['Com 2, pode vir uma azul e uma vermelha.',,'Não precisa tanto: pense no pior caso.','6 garante 2 de uma cor escolhida, mas a pergunta é 2 da MESMA cor, qualquer uma.','Não precisa tirar todas!'],
+   st:[{c:'No pior caso, as 2 primeiras meias são…',o:['da mesma cor','de cores diferentes'],a:1},{c:'A 3ª meia vai ser…',o:['azul ou vermelha: forma par com uma delas!','de uma cor nova'],a:0}],
+   sol:['Pior caso: 1ª azul, 2ª vermelha.','A 3ª só pode ser azul ou vermelha → forma par.','✅ <b>3 meias</b> (letra B).']},
+],
+];
+
+
+/* ===== Motor ===== */
+const TABS=[['🕵️','4 passos'],['🪤','Pegadinhas'],['🪜','Por partes'],['🏆','Estilo OBMEP']];
+const KIND={guiado:'🕵️ Com os 4 passos',pega:'🪤 Tem pegadinha?',partes:'🪜 Resolva por partes',obmep:'🏆 Estilo OBMEP'};
+const LETRAS='ABCDE';
+const st=ETAPAS.map(e=>({i:0,res:e.map(()=>null)}));
+let cur=0;
+const card=document.getElementById('card'), tabsDiv=document.getElementById('tabs');
+TABS.forEach(([ic,t],k)=>{const b=document.createElement('button');b.className='tab';b.innerHTML=`<span>${ic}</span>${t}`;b.setAttribute('role','tab');b.onclick=()=>{cur=k;render();};tabsDiv.appendChild(b);});
+const esc=s=>String(s);
+function updScore(){document.getElementById('score').textContent='⭐ '+st.reduce((t,s)=>t+s.res.filter(x=>x===true).length,0);}
+const num=v=>{const t=String(v).trim().replace(',','.');return t===''?NaN:Number(t);};
+const msgPergunta='Leia a pergunta de novo, devagar. O que ela quer saber?';
+
+function render(){
+  [...tabsDiv.children].forEach((t,k)=>t.setAttribute('aria-selected',k===cur));
+  const lista=ETAPAS[cur], s=st[cur];
+  const dots=lista.map((q,k)=>`<span class="dot ${q.learn?'lrn':s.res[k]===true?'ok':s.res[k]===false?'bad':''} ${k===s.i?'now':''}"></span>`).join('');
+  if(s.i>=lista.length){
+    const tot=lista.filter(q=>!q.learn).length, ok=s.res.filter(x=>x===true).length;
+    const m=ok===tot?'Detetive campeão! 🏆':ok>=tot/2?'Muito bem! Os passos estão funcionando. 💪':'Bom treino! Refaça com calma, usando os passos. 🌱';
+    card.innerHTML=`<div class="dots">${dots}</div><div class="end"><p class="big">${ok}/${tot}</p><p class="story">${m}</p><p class="hint">Uma estrela para cada problema acertado na primeira tentativa.</p>
+      ${cur<ETAPAS.length-1?`<button class="next" id="go">Próxima etapa: ${TABS[cur+1][0]} ${TABS[cur+1][1]} →</button>`:''}<button class="again" id="redo">↺ Fazer esta etapa de novo</button></div>`;
+    const go=document.getElementById('go'); if(go) go.onclick=()=>{cur++;render();window.scrollTo(0,0);};
+    document.getElementById('redo').onclick=()=>{st[cur]={i:0,res:lista.map(()=>null)};updScore();render();};
+    return;
+  }
+  const q=lista[s.i];
+  let h=`<div class="progress">Passo ${s.i+1} de ${lista.length}</div><div class="dots">${dots}</div>`;
+  if(q.learn){
+    card.innerHTML=h+`<span class="kind learn">📖 Descubra</span><p class="story" style="font-size:1.25rem">${q.title}</p>${q.html}<button class="next" id="next">Entendi! →</button>`;
+    document.getElementById('next').onclick=()=>avancar();
+    return;
+  }
+  const tipo=q.abc?'obmep':ETAPA_TIPO[cur];
+  let tx=esc(q.tx); if(q.ask) tx=tx.replace(q.ask,`<mark id="ask">${q.ask}</mark>`);
+  h+=`<span class="kind">${KIND[tipo]}</span>`;
+  if(q.pic) h+=`<div class="pic">${q.pic}</div>`;
+  h+=`<p class="story">${tx}</p>`;
+  const guiado=!!q.g;
+  h+=`<div id="steps"${guiado?'':' hidden'}></div>`;
+  if(!guiado && q.st && q.st.length) h+=`<button class="help" id="help">🕵️ Quero resolver com os passos</button>`;
+  h+=`<div class="step final" id="final"${guiado?' hidden':''}><span class="lb">✅ Resposta</span>`;
+  if(q.abc){
+    h+=`<div class="opts${q.abc.every(o=>String(o).length<=8)?' row':''}">${q.abc.map((o,k)=>`<button class="btn" data-k="${k}"><span class="lt">${LETRAS[k]})</span>${o}</button>`).join('')}</div>`;
+  }else{
+    h+=`<div class="numrow"><input class="numf" id="ans" inputmode="numeric" autocomplete="off" aria-label="Resposta"><span class="unit">${q.u||''}</span><button class="check" id="chk">Conferir</button></div>`;
+  }
+  h+=`<p class="fb" id="fb"></p></div><div class="panel" id="panel" hidden></div><button class="next" id="next" hidden>${s.i===lista.length-1?'Ver resultado':'Próximo →'}</button>`;
+  card.innerHTML=h;
+
+  const L={tent:0, fim:false, passo:0, abertos:guiado};
+  const stepsDiv=document.getElementById('steps'), fin=document.getElementById('final'), fb=document.getElementById('fb');
+
+  function marcarPergunta(){const a=document.getElementById('ask'); if(a) a.classList.add('on');}
+  function abrirPassos(){
+    if(L.abertos && stepsDiv.children.length) return;
+    L.abertos=true; stepsDiv.hidden=false; const hb=document.getElementById('help'); if(hb) hb.remove();
+    if(!stepsDiv.children.length) mostrarPasso(0);
+  }
+  function mostrarPasso(k){
+    if(!q.st || k>=q.st.length){ if(guiado){fin.hidden=false; focar();} return; }
+    const p=q.st[k], d=document.createElement('div'); d.className='step';
+    let x=`<span class="lb">Passo ${k+1}</span><p class="q">${p.c||p.n}</p>`;
+    if(p.o){ x+=`<div class="opts${p.o.every(o=>String(o).length<=10)?' row':''}">${p.o.map((o,j)=>`<button class="btn" data-j="${j}">${o}</button>`).join('')}</div>`; }
+    else { x+=`<div class="numrow"><input class="numf" inputmode="numeric" autocomplete="off" aria-label="Resultado do passo"><button class="check">Conferir</button></div>`; }
+    x+=`<p class="fb"></p>`;
+    d.innerHTML=x; stepsDiv.appendChild(d);
+    const f=d.querySelector('.fb');
+    const certo=()=>{d.classList.add('done'); f.className='fb ok'; f.textContent=p.ok||'Isso! ✔'; if(k===0 && q.ask) marcarPergunta(); mostrarPasso(k+1);};
+    if(p.o){
+      d.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{
+        const j=+b.dataset.j;
+        if(j===p.a){ d.querySelectorAll('.btn').forEach(x=>x.disabled=true); b.classList.add('ok'); certo(); }
+        else { b.classList.add('bad'); b.disabled=true; f.className='fb bad'; f.textContent=p.no||'Ainda não. Leia de novo com calma.'; }
+      });
+    }else{
+      const inp=d.querySelector('input'), bt=d.querySelector('.check');
+      const go=()=>{ const v=num(inp.value); if(isNaN(v)) return;
+        if(v===p.a){ inp.className='numf ok'; inp.disabled=true; bt.disabled=true; certo(); }
+        else { inp.className='numf bad'; f.className='fb bad'; f.textContent=p.no||'Confira a conta com calma. Você consegue!'; }
+      };
+      bt.onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();};
+      if(k>0 || !guiado) setTimeout(()=>inp.focus({preventScroll:true}),50);
+    }
+    if(k>0) d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function focar(){ const a=document.getElementById('ans'); if(a) setTimeout(()=>a.focus({preventScroll:true}),50); fin.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  function terminar(acertou){
+    L.fim=true; s.res[s.i]=acertou; updScore(); marcarPergunta();
+    const pn=document.getElementById('panel'); pn.hidden=false; pn.className='panel'+(acertou?'':' miss');
+    pn.innerHTML=`<p class="lbl">${acertou?'⭐ Explicação passo a passo':'💡 Veja como pensar'}</p>`+q.sol.map(l=>`<p>${l}</p>`).join('');
+    const nx=document.getElementById('next'); nx.hidden=false; nx.onclick=()=>avancar();
+    const hb=document.getElementById('help'); if(hb) hb.remove();
+    pn.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function errou(msg){
+    L.tent++;
+    fb.className='fb bad';
+    if(L.tent===1){
+      fb.textContent=(msg||msgPergunta)+(L.abertos?'':' Vamos usar os passos! 🕵️');
+      if(!L.abertos && q.st && q.st.length) abrirPassos();
+    }else{
+      fb.textContent=(msg?msg+' ':'')+'A resposta certa está na explicação. 👇';
+      terminar(false); return true;
+    }
+    return false;
+  }
+  if(q.abc){
+    fin.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{
+      if(L.fim) return; const k=+b.dataset.k;
+      if(k===q.a){ fin.querySelectorAll('.btn').forEach(x=>x.disabled=true); b.classList.add('ok'); fb.className='fb ok'; fb.textContent=L.tent?'Agora sim! ✔':'Acertou! ⭐'; terminar(L.tent===0); }
+      else { b.classList.add('bad'); b.disabled=true; if(errou(q.why&&q.why[k])){ const c=fin.querySelector(`[data-k="${q.a}"]`); c.classList.add('ok'); fin.querySelectorAll('.btn').forEach(x=>x.disabled=true);} }
+    });
+  }else{
+    const inp=document.getElementById('ans'), bt=document.getElementById('chk');
+    const go=()=>{ if(L.fim) return; const v=num(inp.value); if(isNaN(v)) return;
+      if(v===q.ans){ inp.className='numf ok'; inp.disabled=true; bt.disabled=true; fb.className='fb ok'; fb.textContent=L.tent?'Agora sim! ✔':'Acertou! ⭐'; terminar(L.tent===0); }
+      else { inp.className='numf bad'; if(errou(q.err&&q.err[v])){ inp.value=q.ans; inp.className='numf ok'; inp.disabled=true; bt.disabled=true; } }
+    };
+    bt.onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();};
+  }
+  const hb=document.getElementById('help'); if(hb) hb.onclick=abrirPassos;
+  if(guiado) mostrarPasso(0);
+}
+function avancar(){ st[cur].i++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+render();
+</script>
+</body>
+</html>

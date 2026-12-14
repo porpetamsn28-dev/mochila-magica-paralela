@@ -1,0 +1,52 @@
+/* Tema compartilhado sem trocar o banco de questões ou as cores dos sólidos. */
+html { background: #e9ecf8; }
+body { min-height: 100vh; }
+:where(button, input, select, a, summary):focus-visible {
+  outline: 3px solid #3a32af !important; outline-offset: 3px;
+}
+:where(.stage3, .stage) { background: radial-gradient(ellipse, #f4f8ff, #b3c5eb); }
+html.menos-movimento *, html.menos-movimento *::before, html.menos-movimento *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+html.mm-contrast {
+  color-scheme: dark;
+  --bg: #0b0e16; --fg: #fff; --card: #181d2c; --muted: #eceef7;
+  --paper: #202638; --line: #e0e4f2; --sel: #29365d; --warm: #282238;
+  --ok: #aeffca; --ok-bg: #163a2b; --bad: #ffd4da; --bad-bg: #512638;
+  --sun: #ffe984; --city: #303e6b; --city-ink: #fff;
+  --main: #303e6b; --main-ink: #fff; --mark: #ffe984;
+  background: var(--bg) !important; color: var(--fg);
+}
+html.mm-contrast body { background: #0b0e16 !important; color: #fff; }
+html.mm-contrast :where(.card,.bar,.nav,.tab,.aba,.box,.legend,.callout,.sub,.stage3,.stage) {
+  background-color: #181d2c;
+  border-color: #e0e4f2;
+  color: #fff;
+}
+html.mm-contrast :where(h1,h2,h3,h4,p,li,small,label,summary,.hint,.lbl,.q,.status,.phase) { color: #fff; }
+html.mm-contrast :where(button,a,input,select):focus-visible { outline-color: #ffe984 !important; }
+html.mm-contrast a:not(.btn) { color: #ffe984; }
+html.mm-contrast :where(button, input:not([type="range"]), select, .chip) {
+  background: #22293f !important; color: #fff !important; border-color: #e0e4f2 !important;
+}
+html.mm-contrast :where(button.ok,button.on,button.active,button[aria-pressed="true"],.chip.on) {
+  background: #ffe984 !important; color: #141621 !important; border-color: #ffe984 !important;
+}
+html.mm-contrast :where(button.bad,button.wrong,[aria-invalid="true"]) { background: #512638 !important; color: #fff !important; }
+html.mm-contrast .mm-geo-stage { background: radial-gradient(ellipse, #303c59, #171e31) !important; }
+html.mm-contrast .mm-geo-stage polygon:not(.mm-geo-edge-mark):not(.mm-geo-face-mark) { stroke: #141621; }
+
+/* O conteúdo pedagógico mantém as cores originais. A moldura deixa a árvore visível. */
+html:not(.mm-contrast),html:not(.mm-contrast) body{background:transparent!important}
+html:not(.mm-contrast) body>.wrap {
+  margin:clamp(6px,2dvh,20px) auto;
+  background:rgba(255,255,255,.79);border:1px solid #ffffffb0;border-radius:24px;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  box-sizing:border-box;width:calc(100% - 16px);min-width:0;overflow-wrap:anywhere
+}
+html:not(.mm-contrast) .wrap :is(.card,.box){background-color:#ffffffad}
+html:not(.mm-contrast) .wrap button:is(.next,.again,.check,.play,.tab):not(.ok,.bad,.wrong,.active,.on,.sel,[aria-pressed="true"]){
+  color:#fff;background:#073c64b8;border:1px solid #ffffffba;text-shadow:0 1px 3px #092841;box-shadow:none;min-height:44px
+}
+html:not(.mm-contrast) .wrap button.tab:is(.active,.on,[aria-pressed="true"]){background:#00675dcc;color:white;border-color:#ffde87}
+@media(max-width:450px){body>.wrap{padding-inline:9px}body>.wrap .top h1{font-size:1.28rem}}

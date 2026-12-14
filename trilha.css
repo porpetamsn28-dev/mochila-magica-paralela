@@ -1,0 +1,62 @@
+.trilha-mm{width:min(100%,940px);margin:auto;--vidro:#0b335581;text-shadow:var(--luz)}
+.trilha-mm header,.tr-dupla,.tr-botoes,.tr-placar,.tr-placar span{display:flex;align-items:center;justify-content:center;gap:8px}
+.trilha-mm header{margin:0 40px 8px 0;justify-content:start}
+.trilha-mm h1{font-size:clamp(1.1rem,4vw,1.65rem);margin:0}
+.trilha-mm .tr-selecao{display:grid;gap:12px;max-width:650px;margin:auto}
+.tr-dupla{width:fit-content;margin:auto;padding:4px 14px;font-weight:700;color:white;border-radius:24px}
+.tr-dupla img{height:clamp(44px,9vh,96px);width:min(12vw,80px);object-fit:contain}
+.tr-anos,.tr-mats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tr-mats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tr-selecao button.chip{display:grid;justify-items:center;padding:6px 0;font-size:clamp(.74rem,3vw,1rem);border-radius:15px}
+.tr-selecao button.chip img{width:95%;height:clamp(40px,10dvh,95px);object-fit:contain}
+.tr-placar{gap:4px;margin-bottom:8px}
+.tr-placar span{font-size:clamp(.73rem,2vw,1.1rem);border-radius:20px;padding:2px 7px;font-weight:bold;gap:2px}
+.tr-placar img{width:min(8vw,45px);height:min(9vw,52px);object-fit:contain}
+.tr-placar [aria-current=true]{outline:3px solid #ffdc76;--vidro:#025558b5}
+.tr-fundo{position:absolute;inset:0;width:100%;height:100%}
+.tr-casa,.tr-peca{position:absolute;transform:translate(-50%,-50%);width:4.2%;aspect-ratio:1}
+.tr-casa img{width:100%;height:100%;object-fit:contain}
+.tr-peca{width:6.5%;height:9.8%;object-fit:contain;object-position:bottom;transform:translate(-50%,-86%);filter:drop-shadow(0 2px 2px #331800c7) drop-shadow(0 0 2px white)}
+.trilha-mm .tr-acoes{margin-top:10px;text-align:center;padding:9px;border-radius:22px;--vidro:#0a3555a8}
+.tr-acoes small{font-weight:bold}
+.tr-acoes h2{font-size:clamp(1.04rem,3vh,1.45rem);line-height:1.12;margin:4px 0 9px;outline:none}
+.tr-botoes{flex-wrap:wrap;gap:6px}
+.tr-botoes button.console-control{font-size:clamp(.8rem,3vw,1.08rem);padding:8px 12px;white-space:normal;min-height:42px}
+.tr-roda{display:grid;place-items:center;position:relative;border:none;background:transparent;color:white;text-shadow:var(--luz);font-size:1.22rem;padding:0}
+.tr-disco{position:relative;display:grid;place-items:center;width:clamp(92px,16dvh,160px);aspect-ratio:1;filter:var(--sombra)}
+.tr-roda b{position:absolute;border-radius:50px;background:#062840a6;padding:6px 8px}
+@media(max-width:440px){.trilha-mm .tr-placar span{padding:2px 4px}}
+
+.tr-disco img{position:absolute;inset:0;width:100%;height:100%}
+.tr-setores{position:absolute;inset:9% 10%;border-radius:50%;box-shadow:inset 0 1px 6px #612e1a91}
+.tr-setores span{position:absolute;transform:translate(-50%,-50%);color:#46281a;font:600 clamp(1.08rem,2.9dvh,1.65rem) Fredoka,system-ui;text-shadow:0 1px 1px #fffe}
+.tr-roda b{border-radius:50%;display:grid;place-items:center;width:23%;aspect-ratio:1;padding:0;color:white;background:#7c351f;font-size:clamp(.9rem,2.2vh,1.5rem)}
+.tr-roda::after{position:absolute;top:-4%;content:"";border:10px solid transparent;border-top:18px solid #fff8d1;filter:var(--sombra)}
+.tr-roda:disabled{opacity:1}
+.tr-casa{width:3.3%;transform:translate(-50%,-3%)}
+.tr-peca[style*="z-index: 4"]{filter:drop-shadow(0 2px 2px #331800c7) drop-shadow(0 0 4px #fff5bd)}
+
+/* O mapa inteiro é a referência. Só a cena interna recebe o zoom. */
+.tr-faixa,.tr-previa{position:relative;margin:auto;aspect-ratio:3/2;overflow:hidden;border-radius:18px;box-shadow:0 4px 14px #10263360}
+.tr-faixa{width:min(100%,78dvh)}
+.tr-mapa{position:absolute;inset:0;transform-origin:0 0}
+.tr-previa{width:min(100%,42dvh)}
+.tr-previa>img:first-child{width:100%;height:100%}
+.tr-inicio{position:absolute;bottom:10%;left:6%;width:10%;height:18%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 2px 3px #311c0a)}
+.trilha-mm .tr-selecao{gap:8px}
+.tr-modos{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.tr-modos img{width:24px;height:35px;object-fit:contain}
+.trilha-mm .tr-modos :is(button,a),.trilha-mm .tr-zoom{min-height:42px;padding:3px 9px;font-size:clamp(.8rem,3.5vw,1rem)}
+.trilha-mm .tr-zoom{display:block;margin:6px auto 0;padding-inline:20px}
+.tr-modos [aria-pressed=true]{outline:2px solid #ffe38f}
+.tr-dupla[hidden]{display:none}
+.tr-dupla img{height:40px;width:32px}
+.tr-selecao button.chip img{height:clamp(34px,6.6dvh,70px)}
+.trilha-mm .tr-acoes{margin-top:6px}
+.tr-placar{flex-wrap:wrap}
+.tr-peca{pointer-events:none}
+.mm-console .mm-ano-trilha .mm-jogos-modulares{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){
+  .mm-console .mm-ano-trilha .mm-jogos-modulares{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mm-ano-trilha .mm-jogos-modulares h3{min-height:1.15em}
+}

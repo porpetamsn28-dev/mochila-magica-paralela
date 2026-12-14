@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atividade · Mochila Mágica</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./console.css" />
+  <link rel="stylesheet" href="./conhecimento.css" />
+  <script src="./lib/mm-experiencia.js" data-unlock="manual"></script>
+  <style>
+    .mm-activity { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    .activity-hud { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem clamp(.65rem,3vw,1.8rem); border-bottom: 1px solid var(--console-edge); background: var(--console-panel); }
+    .activity-hud a { color: inherit; }
+    .activity-hud [data-console-controls] { margin-inline-start: auto; }
+    .activity-title { font: 600 clamp(1rem,2vw,1.25rem) var(--mm-fonte-titulo); margin: 0; overflow-wrap: anywhere; }
+    .mm-activity iframe { width: 100%; flex: 1; min-height: 0; display: block; border: 0; background: var(--console-night); }
+    .mm-activity iframe:not([data-ready]) { visibility: hidden; }
+    .activity-error { margin: 1.4rem; }
+    @media(max-width: 768px) { .activity-hud [data-console-controls] { flex-basis: 100%; justify-content: flex-start; } }
+    .mm-activity .activity-hud {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;padding:8px 10px;background:#0d375e52;border:none;box-shadow:none;z-index:5}
+    .mm-activity #back,.mm-activity #ouvirTitulo{min-height:44px;min-width:44px;display:grid;place-items:center;padding:5px 9px}
+    .mm-activity .activity-hud .console-stars{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    .mm-activity .activity-title{font-size:clamp(1rem,2.1vw,1.45rem);line-height:1.08;text-align:center}
+    .mm-activity #frame{background:transparent}
+    .mm-activity .console-gear .console-controls{max-width:calc(100vw - 24px)}
+  </style>
+</head>
+<body class="mm-console mm-activity">
+  <header class="console-hud activity-hud">
+    <a class="console-control" id="back" aria-label="Voltar" href="./index.html#/inicio">←</a>
+    <h1 class="activity-title" id="title">Atividade</h1>
+    <button type="button" class="console-control" id="ouvirTitulo" aria-label="Ouvir título">♪</button>
+    <span class="console-stars" data-console-score role="img" aria-label="Estrelas acumuladas: 0">
+      <span aria-hidden="true">★</span> <span data-console-score-value aria-hidden="true">0</span>
+    </span>
+    <details class="console-gear">
+      <summary class="console-gear-btn" aria-label="Ajustes sensoriais"><img class="console-gear-icon" width="30" height="30" src="./assets/ord-build-004/imagens/icone-engrenagem-hud.png" alt=""></summary>
+      <div class="console-controls" data-console-controls></div>
+    </details>
+  </header>
+  <iframe id="frame" title="Atividade"></iframe>
+  <script type="module">
+    import { connectConsole, connectConsoleStars } from "./lib/mm-console.js";
+    import { concluirAtividade } from "./lib/mm-progresso.js";
+    import { acompanharCenario } from "./lib/mm-conhecimento.js";
+    acompanharCenario();
+    import { catalogo } from "./catalogo.js";
+    const q = new URLSearchParams(location.search);
+    const src = q.get("src") || "";
+    const back = q.get("back") || "";
+    const title = q.get("titulo") || "Atividade";
+    const frame = document.getElementById("frame");
+    const ouvir = document.getElementById("ouvirTitulo");
+    const titleLabel = document.getElementById("title");
+
+    if (/^(?:\.\/index\.html)?#\/(?:inicio|anos|habilidades|ano\/[1-5](?:\?mat=[a-z]+)?|habilidade\/[a-z]+)$/.test(back)) {
+      document.getElementById("back").href = back.startsWith("#") ? `./index.html${back}` : back;
+    }
+    function syncChild() {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const root = doc.documentElement;
+      const own = document.documentElement.classList;
+      root.classList.toggle("mm-contrast", own.contains("mm-contrast"));
+      root.classList.toggle("menos-movimento", own.contains("menos-movimento"));
+      root.classList.toggle("mm-mudo", ouvir.hidden);
+      doc.dispatchEvent(new Event("mm-sensory-change"));
+    }
+    const consoleControls = connectConsole({
+      onSoundChange(voiceEnabled) {
+        ouvir.hidden = !voiceEnabled;
+        if (!voiceEnabled) {
+          MMExperiencia.stopVoice();
+          frame.contentWindow?.speechSynthesis?.cancel();
+        }
+        syncChild();
+      },
+      onMotionChange: syncChild,
+      onContrastChange: syncChild,
+    });
+    connectConsoleStars(document.querySelector("[data-console-score]"));
+    ouvir.onclick = () => {
+      if (consoleControls.voiceEnabled()) MMExperiencia.speak(title, { respectReducedMotion: false });
+    };
+
+    if (!catalogo.some((c) => src === `./assets/quizzes/${c.ano.id}/${c.arquivo}.html`)) {
+      frame.replaceWith(Object.assign(document.createElement("p"), {
+        className: "activity-error", textContent: "Atividade não encontrada.",
+      }));
+    } else {
+      titleLabel.textContent = title;
+      frame.title = title;
+      document.title = `${title} · Mochila Mágica`;
+      frame.addEventListener("load", () => {
+        const doc = frame.contentDocument;
+        if (!doc?.body) return;
+        syncChild();
+        if (!doc.getElementById("mm-quiz-style")) {
+          const css = doc.createElement("link");
+          css.id = "mm-quiz-style";
+          css.rel = "stylesheet";
+          css.href = new URL("./quiz-console.css", location.href).href;
+          css.addEventListener("load", () => { frame.dataset.ready = ""; }, { once: true });
+          css.addEventListener("error", () => { frame.dataset.ready = ""; }, { once: true });
+          doc.head.append(css);
+        } else frame.dataset.ready = "";
+        MMExperiencia.enhanceQuizDocument(doc, consoleControls);
+        // Os quizzes do catálogo usam .end para a tela de resultado.
+        // #go e #go2 indicam que ainda há outra parte no mesmo quiz.
+        const registrarResultado = () => {
+          const resultado = doc.querySelector(".end");
+          if (resultado?.querySelector(".big") && !resultado.querySelector("#go, #go2")) {
+            concluirAtividade(`quiz:${src}`);
+            progresso.disconnect();
+          }
+        };
+        const progresso = new MutationObserver(registrarResultado);
+        progresso.observe(doc.body, { childList: true, subtree: true });
+        registrarResultado();
+        doc.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") document.getElementById("back").focus();
+        });
+      });
+      frame.src = src;
+    }
+    window.addEventListener("pagehide", () => MMExperiencia.stopVoice());
+  </script>
+</body>
+</html>

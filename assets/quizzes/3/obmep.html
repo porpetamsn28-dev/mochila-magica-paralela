@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rumo à OBMEP – 3º ano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#EEF0FA; --card:#FFFFFF; --fg:#1C2B33; --muted:#566A74;
+  --cor:#3E9B4F; --cor-ink:#FFFFFF; --sun:#F2A93B; --line:#D5E2E8;
+  --ok:#2E8B4E; --ok-bg:#E1F4E6; --bad:#D9483B; --bad-bg:#FCE6E3; --sel:#FFF1D6; --paper:#FBFCF7; --mark:#FFE58A;
+  --display:"Fredoka",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.45}
+.wrap{max-width:600px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1;color:var(--cor)}
+h1 small{display:block;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.score{font-family:var(--display);background:var(--sun);color:#3A2600;padding:6px 14px;border-radius:999px;font-weight:600;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tab{min-width:0;font:600 .82rem var(--display);padding:8px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;line-height:1.15}
+.tab span{display:block;font-size:1.2rem}
+.tab[aria-selected="true"]{border-color:var(--cor);background:var(--cor);color:var(--cor-ink)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:13px}
+.progress{font:600 .82rem var(--display);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--sun)} .dot.lrn{background:#B9C2F0} .dot.now{outline:2px solid var(--cor);outline-offset:2px}
+.kind{align-self:flex-start;font:600 .8rem var(--display);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.kind.learn{background:var(--cor);color:#fff;border-color:var(--cor)}
+.pic{font-size:2.2rem;line-height:1.3;text-align:center;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:8px;overflow-wrap:anywhere}
+.pic small{display:block;font:600 .9rem var(--body);color:var(--muted)}
+.story{font-size:1.15rem;font-weight:600;margin:0;text-wrap:pretty}
+.story mark{background:transparent;border-radius:6px;padding:0 2px;transition:background .4s}
+.story mark.on{background:var(--mark);box-shadow:0 0 0 2px var(--mark)}
+.hint{color:var(--muted);font-size:.93rem;margin:0}
+.key{background:var(--sel);border:1.5px dashed var(--sun);border-radius:12px;padding:8px 12px;margin:0;font-weight:600}
+.passos{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.passos li{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px}
+.passos li b{font-family:var(--display)}
+.passos .ic{font-size:1.6rem;line-height:1}
+.step{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--paper)}
+.step.done{border-color:var(--ok)}
+.step .q{margin:0;font-weight:700}
+.step .lb{font:600 .75rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cor)}
+.final{border-color:var(--cor);background:#fff}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.btn{font:600 1rem var(--body);padding:11px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;text-align:left;min-width:0;overflow-wrap:anywhere}
+.opts.row .btn{text-align:center;white-space:nowrap;padding:11px 6px;font-family:var(--display);font-size:1.1rem}
+.btn .lt{font-family:var(--display);color:var(--cor);margin-right:6px}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn:disabled{cursor:default}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numf{width:5em;font:700 1.3rem var(--display);text-align:center;border:2.5px solid var(--sun);border-radius:12px;padding:4px 0;background:#fff;color:var(--fg)}
+.numf.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.numf.bad{border-color:var(--bad);background:var(--bad-bg)}
+.unit{font-weight:700;color:var(--muted)}
+.check{font:700 1rem var(--display);padding:9px 18px;border-radius:12px;border:0;background:var(--ok);color:#fff;cursor:pointer}
+.check:disabled{opacity:.45;cursor:default}
+.fb{margin:0;font-weight:700;min-height:0}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.help{align-self:center;font:700 1rem var(--display);padding:10px 16px;border-radius:14px;border:2px dashed var(--cor);background:#fff;color:var(--cor);cursor:pointer}
+.panel{background:var(--ok-bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.panel p{margin:0}
+.panel.miss{background:var(--sel)}
+.lbl{font:600 .78rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin:0}
+.panel.miss .lbl{color:#9A5B00}
+.next{font:700 1.1rem var(--display);padding:14px;border-radius:14px;border:0;background:var(--cor);color:var(--cor-ink);cursor:pointer}
+.end{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.big{font:700 3rem var(--display);margin:0}
+.end .next{width:100%}
+.again{font:700 1rem var(--display);padding:10px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;width:100%}
+@media (max-width:440px){.card{padding:13px}.wrap{padding-left:10px;padding-right:10px}.tab{font-size:.72rem}.story{font-size:1.08rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1><small>3º ano · construção de raciocínio</small>Rumo à OBMEP</h1>
+    <div class="score" id="score">⭐ 0</div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+/* ===== Cartões de aprender (iguais em todos os anos) ===== */
+const li=(ic,t,d)=>`<li><span class="ic">${ic}</span><div><b>${t}</b><br>${d}</div></li>`;
+const APRENDER={
+  passos:(extra='')=>({learn:true,title:'Os 4 passos do detetive 🕵️',html:`<p class="key">Problema de matemática é um mistério. O detetive não sai fazendo conta: primeiro ele investiga!</p><ol class="passos">
+    ${li('🔍','1. Achar a pergunta','O que eu preciso descobrir? A pergunta termina com <b>?</b>')}
+    ${li('📌','2. Separar os dados','Quais números importam? Tem algum sobrando?')}
+    ${li('🗺️','3. Fazer um plano','Juntar, tirar, repetir ou repartir? Desenhar ajuda!')}
+    ${li('✅','4. Resolver e conferir','A resposta combina com a pergunta?')}</ol>${extra}`}),
+  pega:(itens='')=>({learn:true,title:'Pegadinhas: o detetive desconfia! 🪤',html:`<p class="key">Muitas perguntas têm armadilhas. Quem lê com calma não cai.</p><ul class="passos">
+    ${li('🧩','Número sobrando','Nem todo número do texto entra na conta.')}
+    ${li('🔄','"A mais" que vira menos','"Ana tem 3 a mais que Bia" quer dizer que <b>Bia tem menos</b>.')}
+    ${li('❓','Pergunta trocada','"Quanto sobrou?" é diferente de "quanto gastou?". Leia a pergunta duas vezes.')}
+    ${itens}</ul>`}),
+  partes:(extra='')=>({learn:true,title:'Problema grande = problemas pequenos 🪜',html:`<p class="key">Quando o problema é grande, resolva uma parte de cada vez.</p><ol class="passos">
+    ${li('🤔','1. O que falta saber?','Que número eu ainda não sei e preciso descobrir antes?')}
+    ${li('✏️','2. Uma parte de cada vez','Resolva e anote o resultado de cada parte.')}
+    ${li('🔗','3. Use o resultado','O resultado de uma parte entra na próxima.')}
+    ${li('✅','4. Confira','Respondi exatamente o que a pergunta pediu?')}</ol>
+    <p class="hint">Tente sozinho primeiro. Se travar, aperte 🕵️ para resolver com os passos.</p>${extra}`}),
+  obmep:(extra='')=>({learn:true,title:'Como é a prova da OBMEP 🏆',html:`<p class="key">Na OBMEP Mirim são 15 questões com alternativas (A, B, C, D, E).</p><ul class="passos">
+    ${li('📖','Leia tudo','O texto, o desenho e todas as alternativas.')}
+    ${li('✏️','Rabisque','Desenhe, faça bolinhas, risquinhos, uma tabelinha.')}
+    ${li('❌','Elimine','Risque as alternativas que não fazem sentido.')}
+    ${li('🪤','Cuidado com as iscas','Os erros mais comuns aparecem como alternativa! Confira antes de marcar.')}</ul>${extra}`}),
+};
+const ETAPA_TIPO=['guiado','pega','partes','obmep'];
+
+/* ===== Conteúdo deste ano ===== */
+const ETAPAS=[
+/* ---------- 1. Os 4 passos (guiado) ---------- */
+[
+  APRENDER.passos('<p class="hint">No 3º ano a OBMEP Mirim já mistura duas ou três contas na mesma pergunta. Os passos ajudam a não se perder.</p>'),
+  {g:1,pic:'🍫',tx:'Uma caixa tem 6 bombons. Vovó comprou 4 caixas e deu 5 bombons para os vizinhos. Quantos bombons sobraram?',ask:'Quantos bombons sobraram?',
+   st:[{c:'🔍 O que a pergunta quer saber?',o:['Quantos bombons vovó comprou','Quantos bombons sobraram','Quantos bombons os vizinhos ganharam'],a:1},
+       {n:'📌 Primeiro: quantos bombons há nas 4 caixas?',a:24,no:'São 4 caixas com 6 bombons em cada: 4 × 6.'},
+       {c:'🗺️ E agora, qual é o plano?',o:['24 − 5','24 + 5','24 ÷ 5'],a:0,no:'Ela DEU bombons: vão sair da conta.'}],
+   ans:19,u:'bombons',err:{24:'24 é quanto ela comprou. Ela deu 5: sobrou menos.',29:'Ela DEU bombons: é para tirar.',5:'5 foi o que os vizinhos ganharam.',15:'Releia: são 4 caixas com 6 bombons em cada (4 × 6).',1:'Releia: são 4 caixas com 6 bombons em cada.'},
+   sol:['🔍 Pergunta: quantos sobraram.','📌 4 caixas × 6 bombons = 24 bombons.','🗺️ Deu 5: tira.','✅ 24 − 5 = <b>19 bombons</b>.']},
+  {g:1,pic:'👧👦👧👦',tx:'Uma professora vai dividir 30 alunos em grupos de 4. Todos os alunos precisam ficar em algum grupo. Quantos grupos ela vai precisar formar, no mínimo?',ask:'Quantos grupos ela vai precisar formar, no mínimo?',
+   st:[{c:'🔍 O que a pergunta quer saber?',o:['Quantos alunos ficam em cada grupo','Quantos grupos são necessários','Quantos alunos sobram'],a:1},
+       {n:'🗺️ 30 ÷ 4 dá 7 grupos e sobram quantos alunos?',a:2,no:'7 grupos × 4 = 28 alunos. Quantos faltam para 30?'},
+       {c:'📌 O que fazer com os alunos que sobraram?',o:['Deixar de fora','Formar mais um grupo'],a:1,ok:'Isso! A frase "todos precisam ficar em algum grupo" é a pista.'}],
+   ans:8,u:'grupos',err:{7:'Com 7 grupos, 2 alunos ficam sem grupo! Releia: TODOS precisam ficar em algum grupo.',2:'2 é quantos alunos sobram, não quantos grupos.',120:'É para dividir os 30 alunos, não multiplicar.'},
+   sol:['🔍 Pergunta: quantos grupos.','🗺️ 30 ÷ 4 = 7 grupos e sobram 2 alunos.','📌 Os 2 alunos também precisam de grupo: mais 1 grupo.','✅ 7 + 1 = <b>8 grupos</b>.']},
+  {g:1,pic:'🃏',tx:'Nico tem o triplo das figurinhas de Davi. Davi tem 8 figurinhas. Quantas figurinhas os dois têm juntos?',ask:'Quantas figurinhas os dois têm juntos?',
+   st:[{c:'🔍 O que a pergunta quer saber?',o:['Quantas Nico tem','Quantas os dois têm juntos','Quantas Davi tem'],a:1},
+       {n:'📌 Quantas figurinhas Nico tem? (triplo de 8)',a:24,no:'Triplo é 3 vezes: 8 + 8 + 8.'},
+       {c:'🗺️ Último passo:',o:['24 + 8','24 − 8','Só 24'],a:0}],
+   ans:32,u:'figurinhas',err:{24:'24 é só do Nico. A pergunta é dos DOIS juntos.',11:'Triplo é 3 vezes: 8 × 3.',16:'Triplo é 3 vezes, não 2.',19:'Triplo é 3 vezes: 8 × 3 = 24.'},
+   sol:['🔍 Pergunta: os dois juntos.','📌 Nico: 3 × 8 = 24.','✅ 24 + 8 = <b>32 figurinhas</b>.']},
+],
+/* ---------- 2. Pegadinhas ---------- */
+[
+  APRENDER.pega(li('🌳','Espaços e árvores','5 árvores numa fila têm só 4 espaços entre elas. Desenhe!')+li('📅','Unidades','2 semanas não são 2 dias: são 14 dias.')),
+  {g:1,pic:'🌳 _ 🌳 _ 🌳 _ 🌳 _ 🌳',tx:'Numa rua reta foram plantadas 5 árvores, uma a cada 3 metros. Qual é a distância da primeira árvore até a última?',ask:'Qual é a distância da primeira árvore até a última?',
+   st:[{n:'📌 Olhe o desenho: quantos espaços há entre as árvores?',a:4,ok:'Isso! 5 árvores, 4 espaços.',no:'Conte os tracinhos _ do desenho.'},
+       {c:'🗺️ Qual é o plano?',o:['4 × 3','5 × 3'],a:0}],
+   ans:12,u:'metros',err:{15:'Pegadinha dos espaços! 5 árvores têm só 4 espaços entre elas.',8:'Cada espaço tem 3 metros: 4 × 3.'},
+   sol:['🌳 _ 🌳 _ 🌳 _ 🌳 _ 🌳','📌 São 4 espaços de 3 metros.','✅ 4 × 3 = <b>12 metros</b>.']},
+  {g:1,pic:'👦👩👵',tx:'Bruno tem 9 anos. Sua mãe tem 4 vezes a idade dele. A avó tem 25 anos a mais que a mãe. Quantos anos tem a mãe?',ask:'Quantos anos tem a mãe?',
+   st:[{c:'🔍 De quem é a idade que a pergunta quer?',o:['Da avó','Da mãe','Do Bruno'],a:1},
+       {c:'📌 Qual informação NÃO precisa ser usada?',o:['9 anos','4 vezes','25 anos a mais'],a:2,ok:'Isso! A idade da avó não foi perguntada.'}],
+   ans:36,u:'anos',err:{61:'61 é a idade da AVÓ. A pergunta é a idade da mãe!',13:'"4 vezes a idade" é 9 × 4, não 9 + 4.',38:'"4 vezes a idade" é 9 × 4, não 9 + 4 + 25.'},
+   sol:['🔍 A pergunta é sobre a mãe.','🧩 A avó está sobrando.','✅ 4 × 9 = <b>36 anos</b>.']},
+  {g:1,pic:'💵',tx:'Carla tem 32 reais. Ela tem 8 reais a mais que Paula. Quantos reais as duas têm juntas?',ask:'Quantos reais as duas têm juntas?',
+   st:[{c:'📌 Quem tem mais dinheiro?',o:['Carla','Paula'],a:0,ok:'Isso! Então Paula tem 8 a MENOS.'},
+       {n:'🗺️ Quanto Paula tem?',a:24,no:'Paula tem 8 a menos que Carla: 32 − 8.'}],
+   ans:56,u:'reais',err:{72:'Pegadinha do "a mais": Paula tem 8 a MENOS que Carla (24), não 40.',24:'24 é só da Paula. A pergunta é das duas juntas.',40:'Paula tem MENOS que Carla.',32:'32 é só da Carla.'},
+   sol:['🔄 Paula tem 8 a menos: 32 − 8 = 24.','✅ Juntas: 32 + 24 = <b>56 reais</b>.']},
+  {g:1,pic:'📅',tx:'Hoje é dia 5. A prova de matemática será daqui a 2 semanas. Em que dia será a prova?',ask:'Em que dia será a prova?',
+   st:[{n:'📌 Quantos dias têm 2 semanas?',a:14,no:'1 semana tem 7 dias.'},
+       {c:'🗺️ Qual é o plano?',o:['5 + 14','5 + 2','14 − 5'],a:0}],
+   ans:19,u:'',err:{7:'2 semanas não são 2 dias! 1 semana = 7 dias.',9:'Releia: hoje é dia 5, e faltam 14 dias.',12:'1 semana = 7 dias, então 2 semanas = 14 dias.'},
+   sol:['📅 2 semanas = 7 + 7 = 14 dias.','✅ 5 + 14 = dia <b>19</b>.']},
+],
+/* ---------- 3. Por partes ---------- */
+[
+  APRENDER.partes(),
+  {pic:'🏫',tx:'Uma escola tem 3 turmas de 3º ano, com 25 alunos em cada uma. Hoje 9 alunos do 3º ano faltaram. Quantos alunos do 3º ano vieram à escola?',ask:'Quantos alunos do 3º ano vieram à escola?',
+   st:[{n:'Quantos alunos há nas 3 turmas? (3 × 25)',a:75},{n:'Quantos vieram?',a:66}],
+   ans:66,u:'alunos',err:{75:'Faltou tirar os 9 que faltaram.',9:'9 é quantos faltaram.',84:'Quem faltou NÃO veio: é para tirar.',16:'Releia: são 25 alunos em CADA turma.'},
+   sol:['1ª parte: 3 × 25 = 75 alunos.','2ª parte: 75 − 9 = <b>66 alunos</b>.']},
+  {pic:'🃏 = 4 reais',tx:'Um pacote de figurinhas custa 4 reais. Gui tem 30 reais e compra o maior número de pacotes possível. Quantos reais sobram de troco?',ask:'Quantos reais sobram de troco?',
+   st:[{n:'Quantos pacotes dá para comprar? (30 ÷ 4)',a:7,no:'7 × 4 = 28 ainda cabe em 30. 8 × 4 = 32 já passa.'},{n:'Quanto ele gasta? (7 × 4)',a:28},{n:'Quanto sobra de troco?',a:2}],
+   ans:2,u:'reais',err:{7:'7 é o número de pacotes. A pergunta é o TROCO.',26:'Releia: ele compra o MAIOR número de pacotes possível.',28:'28 é quanto ele gastou.'},
+   sol:['1ª parte: 30 ÷ 4 = 7 pacotes (e sobra um pouco).','2ª parte: 7 × 4 = 28 reais.','3ª parte: troco = 30 − 28 = <b>2 reais</b>.']},
+  {pic:'👚👚👚 + 👗👗',tx:'Ana tem 3 blusas (azul, verde e rosa) e 2 saias (preta e branca). De quantas maneiras diferentes ela pode se vestir com uma blusa e uma saia?',ask:'De quantas maneiras diferentes ela pode se vestir com uma blusa e uma saia?',
+   st:[{n:'Com a blusa azul, quantas saias ela pode usar?',a:2},{n:'E com as 3 blusas? (2 + 2 + 2)',a:6}],
+   ans:6,u:'maneiras',err:{5:'Você somou 3 + 2. Mas CADA blusa combina com as 2 saias: 3 × 2.',3:'Cada blusa pode ir com 2 saias diferentes.'},
+   sol:['azul+preta, azul+branca','verde+preta, verde+branca','rosa+preta, rosa+branca','✅ 3 × 2 = <b>6 maneiras</b>.']},
+  {pic:'🎯',tx:'Num jogo, cada acerto vale 5 pontos e cada erro tira 2 pontos. Bia acertou 6 vezes e errou 3 vezes. Com quantos pontos ela ficou?',ask:'Com quantos pontos ela ficou?',
+   st:[{n:'Pontos ganhos com os acertos (6 × 5)',a:30},{n:'Pontos perdidos com os erros (3 × 2)',a:6},{n:'Pontos no final',a:24}],
+   ans:24,u:'pontos',err:{36:'Erro TIRA pontos!',30:'Faltou tirar os pontos dos erros.',9:'Você contou as jogadas (6 + 3). A pergunta é sobre pontos.',28:'Cada erro tira 2 pontos: 3 erros tiram 6.'},
+   sol:['Acertos: 6 × 5 = 30.','Erros: 3 × 2 = 6 (tira).','✅ 30 − 6 = <b>24 pontos</b>.']},
+  {pic:'🛗',tx:'Um elevador leva no máximo 6 pessoas por viagem. 20 pessoas querem subir. Quantas viagens são necessárias, no mínimo?',ask:'Quantas viagens são necessárias, no mínimo?',
+   st:[{n:'20 ÷ 6 dá 3 viagens cheias. Quantas pessoas sobram?',a:2},{c:'As pessoas que sobraram…',o:['ficam sem subir','precisam de mais uma viagem'],a:1}],
+   ans:4,u:'viagens',err:{3:'Com 3 viagens, 2 pessoas ficam embaixo!',2:'2 é quantas pessoas sobram.',120:'É para dividir as 20 pessoas, não multiplicar.'},
+   sol:['3 viagens cheias levam 18 pessoas.','Sobram 2 pessoas: mais 1 viagem.','✅ <b>4 viagens</b>.']},
+],
+/* ---------- 4. Estilo OBMEP ---------- */
+[
+  APRENDER.obmep('<p class="hint">2º e 3º anos fazem a prova Mirim 1.</p>'),
+  {pic:'🎬 7h40',tx:'Um filme começou às 7h40 e durou 1 hora e 35 minutos. A que horas o filme terminou?',ask:'A que horas o filme terminou?',
+   abc:['8h15','9h15','9h05','8h75','9h75'],a:1,why:['Faltou somar a 1 hora.',,'Confira os minutos: 40 + 35 = 75 minutos = 1 hora e 15 minutos.','Não existe 75 minutos no relógio: 60 minutos viram 1 hora.','Não existe 75 minutos no relógio: 60 minutos viram 1 hora.'],
+   st:[{n:'7h40 + 1 hora = ?h40',a:8},{n:'De 8h40 até 9h00 são 20 minutos. Dos 35 minutos, quantos faltam?',a:15}],
+   sol:['7h40 + 1 hora = 8h40.','8h40 + 20 min = 9h00. Faltam 15 min.','✅ 9h00 + 15 min = <b>9h15</b> (letra B).']},
+  {pic:'3, 7, 11, 15, …',tx:'Na sequência 3, 7, 11, 15, … os números seguem a mesma regra. Qual é o 8º número?',ask:'Qual é o 8º número?',
+   abc:['27','31','35','32','30'],a:1,why:['27 é o 7º número. Conte de novo, com calma.',,'35 é o 9º número.','A regra é somar 4 a cada vez.','A regra é somar 4 a cada vez.'],
+   st:[{n:'De quanto em quanto a sequência aumenta?',a:4},{n:'5º = 19, 6º = 23, 7º = ?',a:27},{n:'8º = ?',a:31}],
+   sol:['➕ A regra é somar 4.','3, 7, 11, 15, 19, 23, 27, <b>31</b>.','✅ Letra B.']},
+  {pic:'🍎🍎 = 🍈 &nbsp; 🍈 = 🍌🍌🍌🍌',tx:'Numa balança, 2 maçãs pesam o mesmo que 1 melão, e 1 melão pesa o mesmo que 4 bananas. Quantas bananas pesam o mesmo que 6 maçãs?',ask:'Quantas bananas pesam o mesmo que 6 maçãs?',
+   abc:['8','12','24','6','3'],a:1,why:['8 bananas valem só 2 melões (4 maçãs).',,'Você fez 6 × 4. Mas são 2 maçãs que valem 1 melão.','6 é o número de maçãs.','3 é o número de melões.'],
+   st:[{n:'6 maçãs valem quantos melões?',a:3},{n:'3 melões valem quantas bananas?',a:12}],
+   sol:['🍎🍎 🍎🍎 🍎🍎 = 🍈🍈🍈','Cada 🍈 = 4 🍌.','✅ 3 × 4 = <b>12 bananas</b> (letra B).']},
+  {pic:'🐱 🐶 🐟',tx:'Ana, Bia e Cris têm um gato, um cachorro e um peixe, cada uma um animal diferente. Ana não tem gato nem peixe. Bia não tem gato. Quem tem o peixe?',ask:'Quem tem o peixe?',
+   abc:['Ana','Bia','Cris'],a:1,why:['Ana não tem peixe: o texto diz isso.',,'Cris fica com o animal que sobrar. Descubra primeiro o da Ana.'],
+   st:[{c:'Que animal a Ana tem?',o:['gato','cachorro','peixe'],a:1,ok:'Isso! Se não é gato nem peixe, só pode ser cachorro.'},{c:'Bia não tem gato, e o cachorro é da Ana. Então Bia tem…',o:['gato','peixe'],a:1}],
+   sol:['Ana: nem gato nem peixe → 🐶 cachorro.','Bia: não tem gato, e o cachorro já é da Ana → 🐟 peixe.','Cris: 🐱 gato.','✅ <b>Bia</b> (letra B).']},
+  {pic:'📅 1º de março = segunda',tx:'O dia 1º de março caiu numa segunda-feira. Em que dia da semana caiu o dia 20 de março?',ask:'Em que dia da semana caiu o dia 20 de março?',
+   abc:['Sexta','Sábado','Domingo','Segunda','Quinta'],a:1,why:['Confira: o dia 15 é segunda. 16 terça, 17 quarta…',,'Domingo é o dia 21.','As segundas são 1, 8, 15, 22.','Quinta é o dia 18.'],
+   st:[{n:'As segundas-feiras são os dias 1, 8, 15 e…',a:22},{c:'O dia 15 é segunda. 16 terça, 17 quarta, 18 quinta, 19 sexta e 20…',o:['sábado','domingo'],a:0}],
+   sol:['➕7: segundas nos dias 1, 8, 15, 22.','15 segunda → 20 é 5 dias depois → <b>sábado</b>.','✅ Letra B.']},
+  {pic:'📏 30 cm',tx:'Uma tira de papel de 30 cm foi cortada em 5 pedaços iguais. Quantos cortes foram feitos?',ask:'Quantos cortes foram feitos?',
+   abc:['5','4','6','3','30'],a:1,why:['Cuidado! Desenhe: para 5 pedaços bastam 4 cortes.',,'Com 6 cortes ficariam 7 pedaços.','Com 3 cortes ficam só 4 pedaços.','30 é o tamanho da tira.'],
+   st:[{n:'Com 1 corte, a tira fica com quantos pedaços?',a:2},{c:'Então, para 5 pedaços, precisa de…',o:['5 cortes','4 cortes'],a:1}],
+   sol:['▭|▭|▭|▭|▭','5 pedaços, 4 cortes (como as árvores e os espaços!).','🧩 Os 30 cm estão sobrando.','✅ <b>4 cortes</b> (letra B).']},
+],
+];
+
+
+/* ===== Motor ===== */
+const TABS=[['🕵️','4 passos'],['🪤','Pegadinhas'],['🪜','Por partes'],['🏆','Estilo OBMEP']];
+const KIND={guiado:'🕵️ Com os 4 passos',pega:'🪤 Tem pegadinha?',partes:'🪜 Resolva por partes',obmep:'🏆 Estilo OBMEP'};
+const LETRAS='ABCDE';
+const st=ETAPAS.map(e=>({i:0,res:e.map(()=>null)}));
+let cur=0;
+const card=document.getElementById('card'), tabsDiv=document.getElementById('tabs');
+TABS.forEach(([ic,t],k)=>{const b=document.createElement('button');b.className='tab';b.innerHTML=`<span>${ic}</span>${t}`;b.setAttribute('role','tab');b.onclick=()=>{cur=k;render();};tabsDiv.appendChild(b);});
+const esc=s=>String(s);
+function updScore(){document.getElementById('score').textContent='⭐ '+st.reduce((t,s)=>t+s.res.filter(x=>x===true).length,0);}
+const num=v=>{const t=String(v).trim().replace(',','.');return t===''?NaN:Number(t);};
+const msgPergunta='Leia a pergunta de novo, devagar. O que ela quer saber?';
+
+function render(){
+  [...tabsDiv.children].forEach((t,k)=>t.setAttribute('aria-selected',k===cur));
+  const lista=ETAPAS[cur], s=st[cur];
+  const dots=lista.map((q,k)=>`<span class="dot ${q.learn?'lrn':s.res[k]===true?'ok':s.res[k]===false?'bad':''} ${k===s.i?'now':''}"></span>`).join('');
+  if(s.i>=lista.length){
+    const tot=lista.filter(q=>!q.learn).length, ok=s.res.filter(x=>x===true).length;
+    const m=ok===tot?'Detetive campeão! 🏆':ok>=tot/2?'Muito bem! Os passos estão funcionando. 💪':'Bom treino! Refaça com calma, usando os passos. 🌱';
+    card.innerHTML=`<div class="dots">${dots}</div><div class="end"><p class="big">${ok}/${tot}</p><p class="story">${m}</p><p class="hint">Uma estrela para cada problema acertado na primeira tentativa.</p>
+      ${cur<ETAPAS.length-1?`<button class="next" id="go">Próxima etapa: ${TABS[cur+1][0]} ${TABS[cur+1][1]} →</button>`:''}<button class="again" id="redo">↺ Fazer esta etapa de novo</button></div>`;
+    const go=document.getElementById('go'); if(go) go.onclick=()=>{cur++;render();window.scrollTo(0,0);};
+    document.getElementById('redo').onclick=()=>{st[cur]={i:0,res:lista.map(()=>null)};updScore();render();};
+    return;
+  }
+  const q=lista[s.i];
+  let h=`<div class="progress">Passo ${s.i+1} de ${lista.length}</div><div class="dots">${dots}</div>`;
+  if(q.learn){
+    card.innerHTML=h+`<span class="kind learn">📖 Descubra</span><p class="story" style="font-size:1.25rem">${q.title}</p>${q.html}<button class="next" id="next">Entendi! →</button>`;
+    document.getElementById('next').onclick=()=>avancar();
+    return;
+  }
+  const tipo=q.abc?'obmep':ETAPA_TIPO[cur];
+  let tx=esc(q.tx); if(q.ask) tx=tx.replace(q.ask,`<mark id="ask">${q.ask}</mark>`);
+  h+=`<span class="kind">${KIND[tipo]}</span>`;
+  if(q.pic) h+=`<div class="pic">${q.pic}</div>`;
+  h+=`<p class="story">${tx}</p>`;
+  const guiado=!!q.g;
+  h+=`<div id="steps"${guiado?'':' hidden'}></div>`;
+  if(!guiado && q.st && q.st.length) h+=`<button class="help" id="help">🕵️ Quero resolver com os passos</button>`;
+  h+=`<div class="step final" id="final"${guiado?' hidden':''}><span class="lb">✅ Resposta</span>`;
+  if(q.abc){
+    h+=`<div class="opts${q.abc.every(o=>String(o).length<=8)?' row':''}">${q.abc.map((o,k)=>`<button class="btn" data-k="${k}"><span class="lt">${LETRAS[k]})</span>${o}</button>`).join('')}</div>`;
+  }else{
+    h+=`<div class="numrow"><input class="numf" id="ans" inputmode="numeric" autocomplete="off" aria-label="Resposta"><span class="unit">${q.u||''}</span><button class="check" id="chk">Conferir</button></div>`;
+  }
+  h+=`<p class="fb" id="fb"></p></div><div class="panel" id="panel" hidden></div><button class="next" id="next" hidden>${s.i===lista.length-1?'Ver resultado':'Próximo →'}</button>`;
+  card.innerHTML=h;
+
+  const L={tent:0, fim:false, passo:0, abertos:guiado};
+  const stepsDiv=document.getElementById('steps'), fin=document.getElementById('final'), fb=document.getElementById('fb');
+
+  function marcarPergunta(){const a=document.getElementById('ask'); if(a) a.classList.add('on');}
+  function abrirPassos(){
+    if(L.abertos && stepsDiv.children.length) return;
+    L.abertos=true; stepsDiv.hidden=false; const hb=document.getElementById('help'); if(hb) hb.remove();
+    if(!stepsDiv.children.length) mostrarPasso(0);
+  }
+  function mostrarPasso(k){
+    if(!q.st || k>=q.st.length){ if(guiado){fin.hidden=false; focar();} return; }
+    const p=q.st[k], d=document.createElement('div'); d.className='step';
+    let x=`<span class="lb">Passo ${k+1}</span><p class="q">${p.c||p.n}</p>`;
+    if(p.o){ x+=`<div class="opts${p.o.every(o=>String(o).length<=10)?' row':''}">${p.o.map((o,j)=>`<button class="btn" data-j="${j}">${o}</button>`).join('')}</div>`; }
+    else { x+=`<div class="numrow"><input class="numf" inputmode="numeric" autocomplete="off" aria-label="Resultado do passo"><button class="check">Conferir</button></div>`; }
+    x+=`<p class="fb"></p>`;
+    d.innerHTML=x; stepsDiv.appendChild(d);
+    const f=d.querySelector('.fb');
+    const certo=()=>{d.classList.add('done'); f.className='fb ok'; f.textContent=p.ok||'Isso! ✔'; if(k===0 && q.ask) marcarPergunta(); mostrarPasso(k+1);};
+    if(p.o){
+      d.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{
+        const j=+b.dataset.j;
+        if(j===p.a){ d.querySelectorAll('.btn').forEach(x=>x.disabled=true); b.classList.add('ok'); certo(); }
+        else { b.classList.add('bad'); b.disabled=true; f.className='fb bad'; f.textContent=p.no||'Ainda não. Leia de novo com calma.'; }
+      });
+    }else{
+      const inp=d.querySelector('input'), bt=d.querySelector('.check');
+      const go=()=>{ const v=num(inp.value); if(isNaN(v)) return;
+        if(v===p.a){ inp.className='numf ok'; inp.disabled=true; bt.disabled=true; certo(); }
+        else { inp.className='numf bad'; f.className='fb bad'; f.textContent=p.no||'Confira a conta com calma. Você consegue!'; }
+      };
+      bt.onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();};
+      if(k>0 || !guiado) setTimeout(()=>inp.focus({preventScroll:true}),50);
+    }
+    if(k>0) d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function focar(){ const a=document.getElementById('ans'); if(a) setTimeout(()=>a.focus({preventScroll:true}),50); fin.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  function terminar(acertou){
+    L.fim=true; s.res[s.i]=acertou; updScore(); marcarPergunta();
+    const pn=document.getElementById('panel'); pn.hidden=false; pn.className='panel'+(acertou?'':' miss');
+    pn.innerHTML=`<p class="lbl">${acertou?'⭐ Explicação passo a passo':'💡 Veja como pensar'}</p>`+q.sol.map(l=>`<p>${l}</p>`).join('');
+    const nx=document.getElementById('next'); nx.hidden=false; nx.onclick=()=>avancar();
+    const hb=document.getElementById('help'); if(hb) hb.remove();
+    pn.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function errou(msg){
+    L.tent++;
+    fb.className='fb bad';
+    if(L.tent===1){
+      fb.textContent=(msg||msgPergunta)+(L.abertos?'':' Vamos usar os passos! 🕵️');
+      if(!L.abertos && q.st && q.st.length) abrirPassos();
+    }else{
+      fb.textContent=(msg?msg+' ':'')+'A resposta certa está na explicação. 👇';
+      terminar(false); return true;
+    }
+    return false;
+  }
+  if(q.abc){
+    fin.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{
+      if(L.fim) return; const k=+b.dataset.k;
+      if(k===q.a){ fin.querySelectorAll('.btn').forEach(x=>x.disabled=true); b.classList.add('ok'); fb.className='fb ok'; fb.textContent=L.tent?'Agora sim! ✔':'Acertou! ⭐'; terminar(L.tent===0); }
+      else { b.classList.add('bad'); b.disabled=true; if(errou(q.why&&q.why[k])){ const c=fin.querySelector(`[data-k="${q.a}"]`); c.classList.add('ok'); fin.querySelectorAll('.btn').forEach(x=>x.disabled=true);} }
+    });
+  }else{
+    const inp=document.getElementById('ans'), bt=document.getElementById('chk');
+    const go=()=>{ if(L.fim) return; const v=num(inp.value); if(isNaN(v)) return;
+      if(v===q.ans){ inp.className='numf ok'; inp.disabled=true; bt.disabled=true; fb.className='fb ok'; fb.textContent=L.tent?'Agora sim! ✔':'Acertou! ⭐'; terminar(L.tent===0); }
+      else { inp.className='numf bad'; if(errou(q.err&&q.err[v])){ inp.value=q.ans; inp.className='numf ok'; inp.disabled=true; bt.disabled=true; } }
+    };
+    bt.onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();};
+  }
+  const hb=document.getElementById('help'); if(hb) hb.onclick=abrirPassos;
+  if(guiado) mostrarPasso(0);
+}
+function avancar(){ st[cur].i++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+render();
+</script>
+</body>
+</html>

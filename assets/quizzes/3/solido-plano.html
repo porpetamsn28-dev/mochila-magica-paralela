@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do sólido ao plano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+  .mm-geo-stage { background: radial-gradient(ellipse, #f7fbff, #c4cee8); }
+  .mm-geo-tools button[aria-pressed="true"] { background: #272c58; color: #fff; border-color: #272c58; }
+  .mm-geo-description { text-align: center; margin: 0; }
+  :is(.mm-geo-face-mark,.mm-geo-edge-mark,.mm-geo-vertex-mark) { display: none; }
+  [data-geo-highlight="face"] .mm-geo-face-mark,
+  [data-geo-highlight="edge"] .mm-geo-edge-mark,
+  [data-geo-highlight="vertex"] .mm-geo-vertex-mark { display: block; }
+
+:root{
+  --bg:#EEF0FA; --card:#FFFFFF; --fg:#1C2B33; --muted:#566A74;
+  --city:#3B4BB8; --city-ink:#FFFFFF; --field:#D9741C; --sun:#F2A93B; --line:#D5E2E8;
+  --ok:#2E8B4E; --ok-bg:#E1F4E6; --bad:#D9483B; --bad-bg:#FCE6E3; --sel:#FFF1D6; --paper:#FBFCF7;
+  --display:"Fredoka",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.45}
+.wrap{max-width:600px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-size:1.75rem;margin:0;line-height:1.1}
+h1 .c{color:var(--city)} h1 .f{color:var(--field)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.score{font-family:var(--display);background:var(--sun);color:#3A2600;padding:6px 14px;border-radius:999px;font-weight:600;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tab{min-width:0;font:600 .9rem var(--display);padding:9px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.tab[aria-selected="true"]{border-color:var(--city);background:var(--city);color:var(--city-ink)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:13px}
+.progress{font:600 .82rem var(--display);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--sun)} .dot.lrn{background:#B9C2F0} .dot.now{outline:2px solid var(--city);outline-offset:2px}
+.kind{align-self:flex-start;font:600 .8rem var(--display);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.kind.learn{background:var(--city);color:#fff;border-color:var(--city)}
+.pic{font-size:2.8rem;line-height:1.2;text-align:center;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:10px 8px}
+.pic small{display:block;font:600 .9rem var(--body);color:var(--muted);margin-top:4px}
+.sentence{font-size:1.18rem;font-weight:700;margin:0;text-wrap:pretty}
+.hint{color:var(--muted);font-size:.93rem;margin:0}
+.key{background:var(--sel);border:1.5px dashed var(--sun);border-radius:12px;padding:8px 12px;margin:0;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.btn{font:600 1rem var(--body);padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--fg);cursor:pointer;text-align:left;min-width:0;overflow-wrap:anywhere}
+.opts.two .btn{text-align:center;font-family:var(--display);font-size:1.05rem}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn.sel{background:var(--sel);border-color:var(--sun)}
+.btn:disabled{cursor:default}
+.act{font:700 1rem var(--display);padding:10px 14px;border-radius:14px;border:0;background:var(--field);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.act.alt{background:#7c6cf2}
+.act:disabled{opacity:.45;cursor:default}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg{font-weight:700;min-height:1.4em;margin:0}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.panel{background:var(--ok-bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.panel p{margin:0}
+.lbl{font:600 .78rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin:0}
+.next{font:700 1.1rem var(--display);padding:14px;border-radius:14px;border:0;background:var(--city);color:var(--city-ink);cursor:pointer}
+.end{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.big{font:700 3rem var(--display);margin:0}
+.end .next{width:100%}
+/* números para digitar */
+.line{font:600 1.35rem var(--display);line-height:2.1;margin:0;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:8px 12px;text-align:center}
+.numf{width:2.9em;font:700 1.3rem var(--display);text-align:center;border:2.5px solid var(--sun);border-radius:10px;padding:2px 0;background:#fff;color:var(--fg)}
+.fw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;line-height:1.2;margin:4px 1px}
+.fw small{font:600 .7rem var(--body);color:var(--muted)}
+.numf::placeholder{color:#E0C38A}
+.numf.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.numf.bad{border-color:var(--bad);background:var(--bad-bg)}
+.check{align-self:center;font:700 1.05rem var(--display);padding:10px 26px;border-radius:14px;border:0;background:var(--ok);color:#fff;cursor:pointer}
+/* tabela */
+.tblwrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}
+.tbl{border-collapse:collapse;width:100%;font-size:.8rem;text-align:center}
+.tbl caption{font:700 .9rem var(--display);padding:6px;background:var(--city);color:#fff}
+.tbl th,.tbl td{border:1px solid var(--line);padding:4px 3px;white-space:nowrap}
+.tbl th{background:#E8ECFA;font-weight:700}
+.tbl th[data-r]{position:sticky;left:0;z-index:1;text-align:left;white-space:normal;line-height:1.1;min-width:58px}
+@media (max-width:440px){.card{padding:13px}.wrap{padding-left:10px;padding-right:10px}.tbl{font-size:.7rem}.tbl th,.tbl td{padding:4px 1px}}
+.tbl.int th{cursor:pointer}
+.tbl .hr,.tbl .hc{background:var(--sel)}
+.tbl .hx{background:var(--sun);color:#3A2600;font-weight:800}
+.tbl td.tick{color:var(--ok);font-weight:800}
+.tbl td.x{color:var(--bad);font-weight:800}
+/* simulações */
+.pile{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:1.55rem;min-height:2.2rem;background:var(--paper);border:1.5px dashed var(--line);border-radius:14px;padding:6px}
+.boxes{display:grid;gap:8px}
+.box{background:#FFF7E8;border:2px solid var(--sun);border-radius:14px;min-height:70px;padding:4px;display:flex;flex-direction:column;align-items:center}
+.box .in{display:flex;flex-wrap:wrap;justify-content:center;font-size:1.15rem;gap:1px;flex:1}
+.box b{font:600 .78rem var(--display);color:var(--muted)}
+.box .n{font:700 1.1rem var(--display);color:var(--field)}
+.grps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.grp{border:2.5px solid var(--city);border-radius:999px;padding:4px 10px;font-size:1.25rem;background:#EEF0FF}
+.left{font:700 1rem var(--display);color:var(--bad);text-align:center;margin:0}
+.dbox{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dgrp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:flex-start;border:2px solid var(--line);border-radius:12px;padding:6px;min-width:46px;max-width:100%;background:var(--paper)}
+.dgrp i{width:16px;height:16px;border-radius:50%;background:#E25B5B;display:block}
+.dgrp small{flex-basis:100%;text-align:center;font:700 .85rem var(--display)}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tally .btn{text-align:center;font-family:var(--display);padding:8px 4px}
+.tally .btn span{display:block;font-size:.85rem;color:var(--muted);letter-spacing:2px;min-height:1.2em}
+.now-item{font:700 1.35rem var(--display);text-align:center;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0}
+/* sólidos */
+.stage3{position:relative;height:220px;perspective:800px;border-radius:16px;background:radial-gradient(ellipse at 50% 70%,#fff 0%,#dff0ff 75%);overflow:hidden;touch-action:none;cursor:grab}
+.world3{position:absolute;left:50%;top:54%;width:0;height:0;transform-style:preserve-3d}
+.face{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d}
+.face>svg{position:absolute;overflow:visible;display:block}
+.srow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.srow input{flex:1;accent-color:var(--field)}
+.srow span{font-size:1.2rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chip{font:600 .9rem var(--display);padding:5px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.chip.on{background:var(--city);color:#fff;border-color:var(--city)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs div{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.92rem;min-width:0}
+.vs b{display:block;font-family:var(--display);font-size:1.02rem}
+.netopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.netopts .btn{display:flex;align-items:center;justify-content:center;padding:8px;min-height:110px}
+.netopts svg{width:100%;height:96px}
+/* ligar e classificar */
+.big-item{font:700 1.2rem var(--display);text-align:center;margin:0;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:10px}
+.big-item small{display:block;font-size:2rem}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cats .btn{text-align:center;font-family:var(--display);font-size:.98rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.colbox{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.colbox b{font:600 .78rem var(--display);text-transform:uppercase;color:var(--city)}
+.colbox div{font-size:.88rem;font-weight:600}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.match .btn{text-align:center;font-family:var(--display)}
+.list{margin:0;padding-left:1.3em}
+.list li{font-weight:600}
+.lgd{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap;font:700 1.2rem var(--display);margin:0}
+.lgd span{display:flex;flex-direction:column;align-items:center;min-width:2.2em}
+.lgd small{font:600 .72rem var(--body);color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.btn{transition:transform .1s}.btn:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Do sólido ao <span class="c">plano</span></h1>
+    <div class="score" id="score">⭐ 0</div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+/* =================== MOTOR DOS SÓLIDOS (planificação que dobra) =================== */
+const reduceSolid = () => document.documentElement.classList.contains('menos-movimento') ||
+  matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAL=['#4da3ff','#ff6b6b','#ffd23f','#2bb673','#a77bff','#ff8a3d','#36cfc9','#ff7eb6'], D2R=Math.PI/180;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], add=(a,b)=>[a[0]+b[0],a[1]+b[1]], mul=(a,k)=>[a[0]*k,a[1]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1], len=a=>Math.hypot(a[0],a[1]);
+const centroid=P=>mul(P.reduce((s,p)=>add(s,p),[0,0]),1/P.length);
+const rectPts=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
+function regPts(n,side){const R=side/(2*Math.sin(Math.PI/n)),a0=-Math.PI/2-Math.PI/n,p=[];for(let k=0;k<n;k++)p.push([R*Math.cos(a0+2*Math.PI*k/n),R*Math.sin(a0+2*Math.PI*k/n)]);return p;}
+class Net{
+  constructor(){this.f=[];}
+  root(pts,color){this.f.push({pts,color,parent:-1,fold:0});return 0;}
+  attach(p,e,spec,fold,color){
+    const P=this.f[p].pts,A=P[e],B=P[(e+1)%P.length],L=len(sub(B,A)),u=mul(sub(B,A),1/L),mid=mul(add(A,B),.5);
+    let out=[-u[1],u[0]]; if(dot(out,sub(centroid(P),mid))>0) out=mul(out,-1);
+    let pts;
+    if(spec.t==='rect') pts=[B,A,add(A,mul(out,spec.h)),add(B,mul(out,spec.h))];
+    else if(spec.t==='iso') pts=[B,A,add(mid,mul(out,spec.h))];
+    else if(spec.t==='reg'){const n=spec.n,ap=L/(2*Math.tan(Math.PI/n)),R=L/(2*Math.sin(Math.PI/n)),c=add(mid,mul(out,ap));
+      const aB=Math.atan2(B[1]-c[1],B[0]-c[0]),aA=Math.atan2(A[1]-c[1],A[0]-c[0]);let st=aA-aB;while(st>Math.PI)st-=2*Math.PI;while(st<-Math.PI)st+=2*Math.PI;
+      pts=[];for(let k=0;k<n;k++)pts.push([c[0]+R*Math.cos(aB+k*st),c[1]+R*Math.sin(aB+k*st)]);}
+    this.f.push({pts,color,parent:p,A,B,fold});return this.f.length-1;
+  }
+}
+function gridNet(cells,s,root){
+  const net=new Net(),sq=([x,y])=>[[x*s,y*s],[(x+1)*s,y*s],[(x+1)*s,(y+1)*s],[x*s,(y+1)*s]];
+  const idx=new Map([[root,0]]),q=[root]; net.root(sq(cells[root]),PAL[0]);
+  while(q.length){const c=q.shift(),[cx,cy]=cells[c];
+    cells.forEach(([x,y],j)=>{ if(idx.has(j)||Math.abs(x-cx)+Math.abs(y-cy)!==1) return; let A,B;
+      if(x===cx+1){A=[(cx+1)*s,cy*s];B=[(cx+1)*s,(cy+1)*s];}else if(x===cx-1){A=[cx*s,cy*s];B=[cx*s,(cy+1)*s];}
+      else if(y===cy+1){A=[cx*s,(cy+1)*s];B=[(cx+1)*s,(cy+1)*s];}else{A=[cx*s,cy*s];B=[(cx+1)*s,cy*s];}
+      net.f.push({pts:sq([x,y]),color:PAL[net.f.length%8],parent:idx.get(c),A,B,fold:90});idx.set(j,net.f.length-1);q.push(j);});}
+  return net;
+}
+function box(){const a=92,b=58,c=44,n=new Net();n.root(rectPts(a,b),PAL[0]);const R=h=>({t:'rect',h});
+  const t=n.attach(0,0,R(c),90,PAL[1]);n.attach(t,2,R(b),90,PAL[2]);n.attach(0,2,R(c),90,PAL[3]);n.attach(0,3,R(c),90,PAL[4]);n.attach(0,1,R(c),90,PAL[5]);return n;}
+function prism(nS,s,L){const net=new Net();net.root(regPts(nS,s),PAL[0]);const s0=net.attach(0,0,{t:'rect',h:L},90,PAL[1]);
+  const nr=Math.floor((nS-1)/2),nl=nS-1-nr;let p=s0;for(let k=0;k<nr;k++)p=net.attach(p,k?2:1,{t:'rect',h:s},360/nS,PAL[(2+k)%8]);
+  p=s0;for(let k=0;k<nl;k++)p=net.attach(p,k?2:3,{t:'rect',h:s},360/nS,PAL[(2+nr+k)%8]);net.attach(s0,2,{t:'reg',n:nS},90,PAL[0]);return net;}
+function pyr(nS,s,H){const net=new Net();net.root(regPts(nS,s),PAL[2]);const a=s/(2*Math.tan(Math.PI/nS)),sl=Math.hypot(H,a),f=180-Math.atan2(H,a)/D2R;
+  for(let k=0;k<nS;k++)net.attach(0,k,{t:'iso',h:sl},f,[PAL[1],PAL[0],PAL[3],PAL[4],PAL[5],PAL[6]][k%6]);return net;}
+const SOL={
+  cubo:()=>gridNet([[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],62,2),
+  cuboB:()=>gridNet([[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],62,2),
+  bad6:()=>gridNet([[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],50,0),
+  badT:()=>gridNet([[1,1],[0,1],[2,1],[3,1],[1,0],[2,0]],62,0),
+  bad5:()=>gridNet([[1,0],[0,1],[1,1],[2,1],[3,1]],62,2),
+  bloco:box, pr3:()=>prism(3,74,105), pr5:()=>prism(5,52,100), pr6:()=>prism(6,44,100),
+  pi3:()=>pyr(3,90,90*Math.sqrt(2/3)), pi4:()=>pyr(4,80,70), pi5:()=>pyr(5,58,72), pi6:()=>pyr(6,48,70)
+};
+const mMul=(a,b)=>{const r=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)r[i*4+j]=a[i*4]*b[j]+a[i*4+1]*b[4+j]+a[i*4+2]*b[8+j]+a[i*4+3]*b[12+j];return r;};
+const mT=(x,y)=>[1,0,0,x,0,1,0,y,0,0,1,0,0,0,0,1];
+const mRz=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,0,s,c,0,0,0,0,1,0,0,0,0,1];};
+const mRx=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,0,c,-s,0,0,s,c,0,0,0,0,1];};
+const toLocal=(P,O,th)=>{const d=sub(P,O),c=Math.cos(th),s=Math.sin(th);return[d[0]*c+d[1]*s,-d[0]*s+d[1]*c];};
+function polySVG(f, annotations=false) {
+  const P=f.loc,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  const x0=Math.min(...xs)-6,y0=Math.min(...ys)-6,w=Math.max(...xs)-x0+6,h=Math.max(...ys)-y0+6;
+  const points=P.map(p=>p.join(',')).join(' ');
+  const marks=annotations ? `
+    <polygon class="mm-geo-face-mark" points="${points}" fill="#ffe984" fill-opacity=".42" stroke="#67420b" stroke-width="2"/>
+    <polygon class="mm-geo-edge-mark" points="${points}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    ${P.map(([x,y])=>`<circle class="mm-geo-vertex-mark" cx="${x}" cy="${y}" r="5" fill="#ffe984" stroke="#23223c" stroke-width="2"/>`).join('')}` : '';
+  return `<svg aria-hidden="true" style="left:${x0}px;top:${y0}px" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}"><polygon points="${points}" fill="${f.color}" fill-opacity=".92" stroke="#2c405f" stroke-width="2" stroke-linejoin="round"/>${marks}</svg>`;
+}
+let VIEW=null;
+function mountSolid(el,key,o={}){
+  const net=SOL[key](), t0=o.t??1;
+  el.innerHTML=`<div class="stage3 mm-geo-stage"><div class="world3"></div></div>${o.slider===false?'':`<div class="srow"><span>📄</span><input type="range" min="0" max="1000" value="${t0*1000}" ${o.locked?'disabled':''} aria-label="Abrir e fechar a planificação"><span>📦</span></div><p class="hint" style="text-align:center">${o.locked?'🔒 Responda para poder montar':'👆 Arraste a barrinha para abrir e fechar. Gire com o dedo.'}</p>`}`;
+  const stage=el.querySelector('.stage3'),world=el.querySelector('.world3');
+  net.f.forEach(f=>{
+    if(f.parent<0){f.O=[0,0];f.th=0;}else{f.O=f.A;f.th=Math.atan2(f.B[1]-f.A[1],f.B[0]-f.A[0]);}
+    f.loc=f.pts.map(P=>toLocal(P,f.O,f.th)); f.s=centroid(f.loc)[1]>=0?1:-1;
+    const d=document.createElement('div');d.className='face';d.innerHTML=polySVG(f,o.annotate);f.el=d;
+    if(f.parent>=0){const p=net.f[f.parent];f.aP=toLocal(f.O,p.O,p.th);f.dth=f.th-p.th;p.el.appendChild(d);}else world.appendChild(d);
+  });
+  const all=net.f.flatMap(f=>f.pts),W=Math.max(...all.map(p=>p[0]))-Math.min(...all.map(p=>p[0])),H=Math.max(...all.map(p=>p[1]))-Math.min(...all.map(p=>p[1]));
+  const V={net,stage,world,t:t0,rx:58,rz:-25,drag:null,el,
+    k:Math.min(1.1,(stage.clientWidth*.8)/Math.max(W,H*.8),190/Math.max(W,H*.8)),
+    render(){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+      this.net.f.forEach(f=>{const a=f.s*f.fold*this.t*D2R;
+        if(f.parent<0)f.M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+        else{f.el.style.transform=`translate(${f.aP[0]}px,${f.aP[1]}px) rotate(${f.dth}rad) rotateX(${a}rad)`;f.M=mMul(mMul(mMul(this.net.f[f.parent].M,mT(f.aP[0],f.aP[1])),mRz(f.dth)),mRx(a));}
+        const M=f.M;for(const[x,y]of f.loc){const p=[M[0]*x+M[1]*y+M[3],M[4]*x+M[5]*y+M[7],M[8]*x+M[9]*y+M[11]];for(let i=0;i<3;i++){if(p[i]<mn[i])mn[i]=p[i];if(p[i]>mx[i])mx[i]=p[i];}}});
+      const c=[0,1,2].map(i=>(mn[i]+mx[i])/2);
+      this.world.style.transform=`scale(${this.k}) rotateX(${this.rx}deg) rotateZ(${this.rz}deg) translate3d(${-c[0]}px,${-c[1]}px,${-c[2]}px)`;},
+    unlock(){const r=el.querySelector('input');if(r){r.disabled=false;const h=el.querySelector('.hint');if(h)h.textContent='Use a barrinha para abrir ou fechar.';}
+      if(reduceSolid()){this.t=1;if(r){r.value=1000;r.dispatchEvent(new Event('input'));}else this.render();return;}
+      const st=performance.now(),from=this.t;const step=n=>{const p=reduceSolid()?1:Math.min(1,(n-st)/1800);this.t=from+(1-from)*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);if(r){r.value=this.t*1000;r.dispatchEvent(new Event('input'));}else this.render();if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+  };
+  const r=el.querySelector('input');
+  if(r) {
+    const lbl=()=>r.setAttribute('aria-valuetext', V.t===0?'Planificação aberta':V.t===1?'Sólido fechado':Math.round(V.t*100)+'% fechado');
+    r.oninput=()=>{V.t=r.value/1000;V.render();lbl();};
+    lbl();
+  }
+  stage.addEventListener('pointerdown',e=>{V.drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener('pointermove',e=>{if(!V.drag)return;V.rz-=(e.clientX-V.drag.x)*.5;V.rx=Math.max(0,Math.min(90,V.rx-(e.clientY-V.drag.y)*.4));V.drag={x:e.clientX,y:e.clientY};V.render();});
+  const end=()=>V.drag=null;stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+  V.render(); VIEW=V; return V;
+}
+(function loop(){if(!document.hidden&&!reduceSolid()&&VIEW&&document.body.contains(VIEW.stage)&&!VIEW.drag&&VIEW.t>.99){VIEW.rz+=.4;VIEW.render();}requestAnimationFrame(loop);})();
+function netSVG(key){const net=SOL[key](),all=net.f.flatMap(f=>f.pts),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+  const x0=Math.min(...xs)-3,y0=Math.min(...ys)-3,w=Math.max(...xs)-x0+3,h=Math.max(...ys)-y0+3;
+  return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid meet">${net.f.map(f=>`<polygon points="${f.pts.map(p=>p.join(',')).join(' ')}" fill="${f.color}" stroke="#334" stroke-width="2"/>`).join('')}</svg>`;}
+
+/* =================== DADOS =================== */
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const fr=(n,a,b)=>[n.replace('-',' '),...MESES.map((_,i)=>i+1>=a&&i+1<=b?'✓':'')];
+const FRUTAS={k:'table',int:true,title:'🍎 Época das frutas',cols:MESES,rows:[fr('Abacaxi',9,12),fr('Banana-nanica',1,4),fr('Banana-prata',9,12),fr('Maçã Fuji',9,12),fr('Mamão',1,4),fr('Mexerica',5,8),fr('Morango',5,8),fr('Pêssego',1,4),fr('Uva',9,12)]};
+const MEDALHAS={k:'table',int:true,title:'🏅 Medalhas: Paris 2024',cols:['🥇 Ouro','🥈 Prata','🥉 Bronze','Total'],rows:[['🇺🇸 EUA',40,44,42,126],['🇨🇳 China',40,27,24,91],['🇯🇵 Japão',20,12,13,45],['🇦🇺 Austrália',18,19,16,53]]};
+const ABELHAS={k:'bars',title:'🐝 Espécies de abelhas por risco',max:20,step:5,items:[['Perigo crítico',3,'#d9483b'],['Em perigo',4,'#ef7d3c'],['Vulnerável',10,'#f2a93b'],['Quase ameaçada',6,'#2e8b4e'],['Dados insuficientes',19,'#9aa5ab']]};
+const CIDADES={k:'bars',title:'🏘️ Cidades com menos de 1000 habitantes',min:780,max:940,step:40,items:[['Anhanguera',924,'#3B4BB8'],['Borá',907,'#3B4BB8'],['Serra da Saudade',833,'#3B4BB8']]};
+const FRUTFAV={k:'bars',title:'🍉 Fruta favorita',max:6,step:1,items:[['Melancia',4,'#ff6b6b'],['Maçã',1,'#d9483b'],['Manga',3,'#f2a93b'],['Morango',6,'#e0458b']]};
+const sp=(n,i)=>[n,...[0,1,2,3].map(j=>j===i?'❌':'')];
+const ESPORTES={k:'table',title:'⚽ Esporte favorito',cols:['Futebol','Vôlei','Basquete','Queimada'],rows:[sp('Antônia',0),sp('Bruno',2),sp('Camila',1),sp('Daniel',0),sp('Eduardo',0),sp('Fabiana',1),sp('Gabriela',3),sp('Isabela',2),sp('João',1),sp('Luís',0),sp('Mariana',3),sp('Pedro',0)]};
+const CHUVA1={k:'table',title:'🌧️ Dias de chuva em cada mês',cols:MESES,rows:[['Dias',20,15,20,15,1,1,1,1,1,15,10,15]]};
+const CHUVA2={k:'table',title:'🌧️ Dias de chuva (outro ano)',cols:MESES,rows:[['Dias',18,10,22,18,3,0,0,1,3,10,10,10]]};
+const FREQ2={k:'table',title:'Frequência',cols:['Frequência'],rows:[['10 dias','4 vezes'],['18 dias','2 vezes'],['3 dias','2 vezes'],['0 dia','2 vezes'],['1 dia','1 vez'],['22 dias','1 vez']]};
+
+const TABS=['1 🔺 Sólidos', '2 ⭐ Revisão'];
+const sets=[
+ [ // SÓLIDOS
+  {t:'learn',title:'Prismas e pirâmides',solidLearn:true},
+  {t:'choice',vis:{k:'solid',s:'pi5'},q:'Esta figura é um prisma ou uma pirâmide?',a:'Pirâmide',opts:['Prisma'],exp:'Faces laterais <b>triangulares</b> e termina em ponta → <b>pirâmide</b>.'},
+  {t:'choice',vis:{k:'solid',s:'pi5'},q:'Qual é a figura da base desta pirâmide?',a:'Pentágono (5 lados)',opts:['Triângulo (3 lados)','Quadrado (4 lados)','Hexágono (6 lados)'],exp:'A base tem <b>5 lados</b>: é um pentágono.'},
+  {t:'choice',vis:{k:'solid',s:'pr6'},q:'Esta figura é um prisma ou uma pirâmide?',a:'Prisma',opts:['Pirâmide'],exp:'<b>2 bases iguais</b> e faces laterais <b>retangulares</b> → prisma. A base é um hexágono (6 lados).'},
+  {t:'num',vis:{k:'solid',s:'pr3'},q:'Conte as partes deste prisma:',line:'Faces {5}\nVértices {6}\nArestas {9}',hint:'🟦 face = parte plana · 🔴 aresta = linha · 🟡 vértice = ponta. Arraste a barrinha 📄↔📦 para abrir.',exp:'5 faces (2 triângulos + 3 retângulos), 6 vértices, 9 arestas.'},
+  {t:'num',vis:{k:'solid',s:'pi3'},q:'Conte as partes desta pirâmide:',line:'Faces {4}\nVértices {4}\nArestas {6}',hint:'🟦 face = parte plana · 🔴 aresta = linha · 🟡 vértice = ponta. Arraste a barrinha 📄↔📦 para abrir.',exp:'4 faces (todas triângulos), 4 vértices, 6 arestas.'},
+  {t:'num',vis:{k:'solid',s:'pi4'},q:'Conte as partes desta pirâmide:',line:'Faces {5}\nVértices {5}\nArestas {8}',hint:'🟦 face = parte plana · 🔴 aresta = linha · 🟡 vértice = ponta. Arraste a barrinha 📄↔📦 para abrir.',exp:'1 quadrado + 4 triângulos = 5 faces. 5 vértices, 8 arestas.'},
+  {t:'num',vis:{k:'solid',s:'pi6'},q:'Pirâmide de base hexagonal: quantas faces laterais?',line:'{6}',exp:'Base com 6 lados → <b>6</b> triângulos nas laterais.'},
+  {t:'netpick',q:'Qual planificação forma um CUBO?',nets:[['cuboB',1],['bad6',0],['bad5',0],['badT',0]],exp:'6 quadrados, sem faces em cima de outras. As outras: 6 em fila (não fecha), 5 quadrados (falta 1), tampas do mesmo lado.'},
+  {t:'choice',vis:{k:'solid',s:'pi4',t:0,locked:true},q:'Esta planificação forma qual figura?',a:'Pirâmide de base quadrada',opts:['Cubo','Prisma de base triangular'],exp:'1 quadrado no meio + 4 triângulos → <b>pirâmide de base quadrada</b>.'},
+  {t:'choice',vis:{k:'solid',s:'pr3',t:0,locked:true},q:'E esta, forma qual figura?',a:'Prisma de base triangular',opts:['Pirâmide de base triangular','Bloco retangular'],exp:'2 triângulos (bases) + 3 retângulos → <b>prisma de base triangular</b>.'}
+ ],
+ [ // REVISÃO
+  {t:'num',vis:{k:'solid',s:'pr6'},q:'Conte as partes deste prisma:',line:'Faces {8}\nVértices {12}\nArestas {18}',hint:'🟦 face = parte plana · 🔴 aresta = linha · 🟡 vértice = ponta. Arraste a barrinha 📄↔📦 para abrir.',exp:'2 hexágonos + 6 retângulos = 8 faces. 12 vértices, 18 arestas.'},
+  {t:'choice',q:'Uma pirâmide tem as faces laterais com formato de…',vis:{k:'pic',e:'🔺'},a:'Triângulo',opts:['Retângulo','Círculo'],exp:'Pirâmide: faces laterais <b>triangulares</b>. Prisma: <b>retangulares</b>.'}
+ ]
+];
+
+/* =================== VISUAIS =================== */
+function tableHTML(v){
+  return `<div class="tblwrap"><table class="tbl${v.int?' int':''}"><caption>${v.title}</caption><tr><th></th>${v.cols.map((c,j)=>`<th data-c="${j}">${c}</th>`).join('')}</tr>${v.rows.map((r,i)=>`<tr><th data-r="${i}">${r[0]}</th>${r.slice(1).map((x,j)=>`<td data-r="${i}" data-c="${j}" class="${x==='✓'?'tick':x==='❌'?'x':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>${v.int?'<p class="hint">👆 Toque no nome de uma linha e de uma coluna.</p>':''}`;
+}
+function bindTable(root){
+  const tb=root.querySelector('.tbl.int'); if(!tb) return; let R=null,C=null;
+  const paint=()=>tb.querySelectorAll('td,th').forEach(x=>{const r=x.dataset.r,c=x.dataset.c;x.classList.remove('hr','hc','hx');
+    const inR=R!==null&&r==R,inC=C!==null&&c==C; if(x.tagName==='TD'&&inR&&inC)x.classList.add('hx');else if(inR)x.classList.add('hr');else if(inC)x.classList.add('hc');});
+  tb.querySelectorAll('th[data-r]').forEach(h=>h.onclick=()=>{R=R==h.dataset.r?null:h.dataset.r;paint();});
+  tb.querySelectorAll('th[data-c]').forEach(h=>h.onclick=()=>{C=C==h.dataset.c?null:h.dataset.c;paint();});
+  tb.querySelectorAll('td').forEach(d=>d.onclick=()=>{R=d.dataset.r;C=d.dataset.c;paint();});
+}
+function barsSVG(v){
+  const W=360,LW=146,top=28,bh=24,gap=10,min=v.min||0,max=v.max,n=v.items.length,H=top+n*(bh+gap)+24,X=x=>LW+(x-min)/(max-min)*(W-LW-30);
+  let g=`<text x="${W/2}" y="17" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="14" fill="#1C2B33">${v.title}</text>`;
+  for(let x=min;x<=max;x+=v.step) g+=`<line x1="${X(x)}" y1="${top-4}" x2="${X(x)}" y2="${H-20}" stroke="#D5E2E8"/><text x="${X(x)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#566A74">${x}</text>`;
+  v.items.forEach(([l,val,c],i)=>{const y=top+i*(bh+gap);
+    g+=`<text x="${LW-6}" y="${y+bh/2+4}" text-anchor="end" font-size="12.5" font-weight="700" fill="#1C2B33">${l}</text><rect x="${X(min)}" y="${y}" width="${X(val)-X(min)}" height="${bh}" rx="5" fill="${c}"/><text x="${X(val)+5}" y="${y+bh/2+5}" font-size="14" font-weight="800" fill="#1C2B33">${val}</text>`;});
+  return `<div class="tblwrap" style="padding:4px"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg></div>`;
+}
+function visHTML(v){
+  if(!v) return '';
+  if(v.k==='table') return tableHTML(v);
+  if(v.k==='bars') return barsSVG(v);
+  if(v.k==='pic') return `<div class="pic">${v.e}${v.cap?`<small>${v.cap}</small>`:''}</div>`;
+  if(v.k==='solid') return `<div id="sv"></div>`;
+  return '';
+}
+function bindVis(v){ if(!v) return; if(v.k==='table') bindTable(card); if(v.k==='solid') mountSolid(document.getElementById('sv'),v.s,{t:v.t??1,locked:v.locked}); }
+
+/* números digitados */
+function labelize(line,grp){
+  if(!/^\{\d+\} ÷ \{\d+\} = \{\d+\}/.test(line)) return line;
+  const L=grp?['total','em cada grupo','grupos','sobrou']:['total','grupos','cada um','sobrou']; let i=0;
+  return line.replace(/\{(\d+)\}/g,(m,a)=>`{${a}|${L[i++]||''}}`);
+}
+function lineHTML(line){let n=0;return `<p class="line">${line.replace(/\n/g,'<br>').replace(/\{(\d+)(?:\|([^}]*))?\}/g,(m,a,l)=>{const inp=`<input class="numf" id="f${n++}" data-a="${a}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="?" aria-label="${l||'resposta'}">`;return l?`<span class="fw">${inp}<small>${l}</small></span>`:inp;})}</p><button class="check" id="chk">Conferir ✔</button>`;}
+function bindNums(root,done){
+  const ins=[...root.querySelectorAll('.numf')], chk=root.querySelector('#chk');
+  const go=()=>{let bad=false,empty=false;
+    ins.forEach(i=>{if(i.classList.contains('ok'))return;const v=i.value.trim();
+      if(v===''){empty=true;return;} if(v===i.dataset.a){i.classList.remove('bad');i.classList.add('ok');i.readOnly=true;} else {i.classList.add('bad');bad=true;}});
+    if(bad){local.mist++;msg(false,'Ops! Confira o que está vermelho 🙂');}
+    else if(empty) msg(false,'Falta preencher 👆');
+    const nx=ins.find(i=>!i.classList.contains('ok')); if(nx){nx.focus();nx.select&&nx.select();}
+    else {chk.remove();done();}};
+  chk.onclick=go; ins.forEach(i=>{i.addEventListener('keydown',e=>{if(e.key==='Enter')go();});i.addEventListener('focus',()=>{if(i.classList.contains('bad'))i.select();});});
+}
+
+/* =================== QUIZ =================== */
+let cur=0; const st=sets.map(()=>({i:0,res:[]})); let local={};
+const card=document.getElementById('card');
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function updScore(){document.getElementById('score').textContent='⭐ '+st.reduce((t,s)=>t+s.res.filter(x=>x===true).length,0)}
+const kinds={choice:'Escolha',num:'Digite o número',share:'Simulação: repartir',group:'Simulação: agrupar',sort:'Classifique',match:'Ligue',tally:'Conte',parts:'Simulação: partes',netpick:'Escolha a planificação',learn:'📖 Descubra'};
+const tabsDiv=document.getElementById('tabs');
+TABS.forEach((t,k)=>{const b=document.createElement('button');b.className='tab';b.textContent=t;b.setAttribute('role','tab');b.onclick=()=>{cur=k;render();};tabsDiv.appendChild(b);});
+function msg(ok,t){const m=document.getElementById('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+function wrong(b,keep){b.classList.add('bad');local.mist++;msg(false,'Ops! Tente outra vez 🙂');if(!keep)setTimeout(()=>b.classList.remove('bad'),700)}
+function showNext(){document.getElementById('next').hidden=false}
+function finish(q){
+  const s=st[cur]; s.res[s.i]=local.mist===0; updScore();
+  msg(true,local.mist===0?'Correto! ✅':'Isso! Agora acertou ✅');
+  const p=document.getElementById('panel'); p.innerHTML=`<p class="lbl">💡 Explicação</p><p>${q.exp}</p>`; p.hidden=false;
+  if(q.vis&&q.vis.locked&&VIEW) VIEW.unlock();
+  showNext();
+  setTimeout(()=>document.getElementById('next').scrollIntoView({behavior:'smooth',block:'end'}),200);
+}
+function render(){
+  VIEW=null;
+  [...tabsDiv.children].forEach((t,k)=>t.setAttribute('aria-selected',k===cur));
+  const steps=sets[cur],s=st[cur];
+  const dots=steps.map((q,k)=>`<span class="dot ${q.t==='learn'?'lrn':s.res[k]===true?'ok':s.res[k]===false?'bad':''} ${k===s.i?'now':''}"></span>`).join('');
+  if(s.i>=steps.length){
+    const tot=steps.filter(q=>q.t!=='learn').length, ok=s.res.filter(x=>x===true).length;
+    const m=ok===tot?'Perfeito! Parabéns! 🎉':ok>=tot-2?'Muito bem! 👏':'Boa! Vamos treinar de novo? 💪';
+    card.innerHTML=`<div class="dots">${dots}</div><div class="end"><p class="big">${ok}/${tot}</p><p class="sentence">${m}</p><p class="hint">Uma estrela para cada desafio feito sem errar.</p>
+      <button class="next" id="again">Fazer de novo</button>${cur<sets.length-1?'<button class="next" id="go">Próxima parte →</button>':''}</div>`;
+    document.getElementById('again').onclick=()=>{st[cur]={i:0,res:[]};updScore();render()};
+    const g=document.getElementById('go'); if(g) g.onclick=()=>{cur++;render();window.scrollTo({top:0})};
+    return;
+  }
+  const q=steps[s.i]; local={mist:0};
+  let head=`<div class="progress">Passo ${s.i+1} de ${steps.length}</div><div class="dots">${dots}</div><span class="kind${q.t==='learn'?' learn':''}">${kinds[q.t]}</span>`;
+  let body='';
+  if(q.t==='learn'){
+    body=`<p class="sentence">${q.title}</p>${q.html||''}`;
+    if(q.solidLearn) body+=solidLearnHTML();
+    else if(q.partsLearn) body+=partsLearnHTML();
+    else if(q.sim) body+=simHTML(q.sim)+`<div id="after" hidden>${q.after||''}</div>`;
+    else if(q.dots) body+=`<div class="dbox" id="db"></div>`+(q.after||'');
+    else body+=visHTML(q.vis)+(q.hint?`<p class="hint">${q.hint}</p>`:'')+(q.after||'');
+  }
+  else if(q.t==='choice'){
+    const all=shuffle([q.a,...q.opts]),short=all.every(o=>o.length<=16);
+    body=`${visHTML(q.vis)}<p class="sentence">${q.q}</p><div class="opts${short?' two':''}">${all.map(o=>`<button class="btn" data-k="${o===q.a?1:0}">${o}</button>`).join('')}</div>`;
+  }
+  else if(q.t==='num') body=`${visHTML(q.vis)}<p class="sentence">${q.q}</p>${q.hint?`<p class="hint">${q.hint}</p>`:''}${lineHTML(labelize(q.line,(q.help&&q.help.k==='group')||TABS[cur].includes('Agrupar')))}${q.help?'<div class="acts"><button class="act alt" id="help">💡 Preciso de ajuda</button></div><div id="hbox" style="display:flex;flex-direction:column;gap:10px"></div>':''}`;
+  else if(q.t==='share'||q.t==='group') body=`<p class="sentence">${q.q}</p>${simHTML(q.t==='share'?{k:'share',n:q.n,g:q.g,e:q.e,who:q.who}:{k:'group',n:q.n,s:q.s,e:q.e})}<div id="after" hidden><p class="sentence">✍️ Agora escreva a conta:</p>${lineHTML(labelize(q.line,q.t==='group'))}</div>`;
+  else if(q.t==='parts') body=`<p class="sentence">Qual é ${q.nome} de ${q.n}?</p><div class="dbox" id="db"></div><div class="acts"><button class="act alt" id="split">✂️ Dividir em ${q.k} partes iguais</button></div>${lineHTML(`${q.n} ÷ ${q.k} = {${q.n/q.k}}`)}`;
+  else if(q.t==='tally') body=`${visHTML(q.vis)}<p class="sentence">${q.q}</p><p class="now-item" id="ti"></p><div class="tally">${q.cats.map((c,k)=>`<button class="btn" data-i="${k}">${c} ${c===1?'dia':'dias'}<span id="tc${k}"></span></button>`).join('')}</div>`;
+  else if(q.t==='netpick') body=`<p class="sentence">${q.q}</p><div class="netopts">${shuffle(q.nets).map(([k,ok])=>`<button class="btn" data-k="${ok}">${netSVG(k)}</button>`).join('')}</div>`;
+  else if(q.t==='sort') body=`<p class="sentence">${q.q}</p><div class="big-item" id="bw"></div><div class="cats">${q.cats.map((c,k)=>`<button class="btn" data-i="${k}">${c}</button>`).join('')}</div><div class="cols">${q.cats.map((c,k)=>`<div class="colbox"><b>${c.split(' (')[0]}</b><div id="col${k}"></div></div>`).join('')}</div>`;
+  else if(q.t==='match'){const right=shuffle(q.pairs.map((p,k)=>[k,p[1]]));
+    body=`<p class="sentence">${q.q}</p><p class="hint">Toque à esquerda e depois à direita.</p><div class="match"><div class="col">${q.pairs.map((p,k)=>`<button class="btn" id="l${k}" data-i="${k}">${p[0]}</button>`).join('')}</div><div class="col">${right.map(([k,t])=>`<button class="btn" id="r${k}" data-i="${k}">${t}</button>`).join('')}</div></div>`;}
+  card.innerHTML=head+body+`<p class="msg" id="msg"></p><div class="panel" id="panel" hidden></div><button class="next" id="next" hidden>${q.t==='learn'?'Entendi! →':s.i===steps.length-1?'Ver resultado':'Próximo →'}</button>`;
+  document.getElementById('next').onclick=()=>{s.i++;render();window.scrollTo({top:0})};
+  if(q.vis) bindVis(q.vis);
+  ({learn:bindLearn,choice:bindChoice,num:q=>{bindNums(card,()=>finish(q));const h=document.getElementById('help');if(h)h.onclick=()=>{local.mist++;h.remove();document.getElementById('hbox').innerHTML=simHTML(q.help);runSim(q.help,()=>{});msg(true,'Tudo bem! Use a simulação e depois digite 🙂');};},share:bindSimQ,group:bindSimQ,parts:bindParts,tally:bindTally,netpick:bindNet,sort:bindSort,match:bindMatch})[q.t](q);
+}
+
+/* ---- aprender ---- */
+function bindLearn(q){
+  const s=st[cur]; s.res[s.i]=null;
+  if(q.sim){runSim(q.sim,()=>{document.getElementById('after').hidden=false;showNext();setTimeout(()=>document.getElementById('next').scrollIntoView({behavior:'smooth',block:'end'}),200);});}
+  else if(q.solidLearn) bindSolidLearn();
+  else if(q.partsLearn) bindPartsLearn();
+  else {if(q.dots)drawDots(document.getElementById('db'),q.dots[0],q.dots[1]);showNext();}
+}
+function solidLearnHTML(){return `
+  <svg viewBox="0 0 335 150" width="100%" style="max-height:170px">
+    <polygon points="70,50 160,50 160,130 70,130" fill="#4da3ff" opacity=".85"/><polygon points="70,50 110,20 200,20 160,50" fill="#9fd0ff"/><polygon points="160,50 200,20 200,100 160,130" fill="#2f7fd6"/>
+    <line x1="160" y1="50" x2="160" y2="130" stroke="#d9483b" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="200" cy="20" r="8" fill="#ffd23f" stroke="#333" stroke-width="2"/>
+    <text x="115" y="96" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="15" fill="#fff">face</text>
+    <text x="214" y="25" font-family="Fredoka" font-weight="700" font-size="15" fill="#b58300">vértice (ponta)</text>
+    <text x="214" y="90" font-family="Fredoka" font-weight="700" font-size="15" fill="#d9483b">aresta</text><line x1="210" y1="86" x2="166" y2="90" stroke="#d9483b" stroke-width="2"/>
+  </svg>
+  <div class="vs"><div><b>🔺 Pirâmide</b>1 base · laterais = <b>triângulos</b> · termina em ponta</div><div><b>🧱 Prisma</b>2 bases iguais · laterais = <b>retângulos</b></div></div>
+  <div class="chips" id="chips">${[['pi3','Pirâmide △'],['pi4','Pirâmide □'],['pi5','Pirâmide ⬠'],['pr3','Prisma △'],['bloco','Prisma ▭'],['pr6','Prisma ⬡']].map(([k,l],i)=>`<button class="chip${i===0?' on':''}" data-k="${k}">${l}</button>`).join('')}</div>
+  <div class="chips mm-geo-tools" role="group" aria-label="Destacar partes do sólido">
+    <button type="button" class="chip" data-mark="face" aria-pressed="false">Faces</button>
+    <button type="button" class="chip" data-mark="vertex" aria-pressed="false">Vértices</button>
+    <button type="button" class="chip" data-mark="edge" aria-pressed="false">Arestas</button>
+  </div>
+  <p class="hint mm-geo-description" role="status" id="geo-status"></p>
+  <div id="sv"></div>
+  <p class="hint" style="text-align:center"><a href="../../../atividade.html?src=.%2Fassets%2Fquizzes%2F3%2Fplanificacoes.html&amp;titulo=Simulador+de+planifica%C3%A7%C3%B5es&amp;back=%23%2Fano%2F3%3Fmat%3Dmatematica" target="_top">✂️ Quer mais? Abrir a simulação de planificações</a></p>`;}
+function bindSolidLearn(){
+  const el=document.getElementById('sv');
+  const stat=document.getElementById('geo-status');
+  const picks=[...document.querySelectorAll('#chips .chip')];
+  const marks=[...document.querySelectorAll('[data-mark]')];
+  const counts={pi3:[4,4,6],pi4:[5,5,8],pi5:[6,6,10],pr3:[5,6,9],bloco:[6,8,12],pr6:[8,12,18]};
+  const parts={face:['faces','superfícies planas'],vertex:['vértices','pontos onde as arestas se encontram'],edge:['arestas','linhas onde duas faces se encontram']};
+  let key='pi3', mode='';
+  function describe(){
+    el.dataset.geoHighlight=mode;
+    marks.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mark===mode)));
+    const n=counts[key], k=Object.keys(parts).indexOf(mode);
+    stat.textContent=k<0
+      ? `Sólido fechado: ${n[0]} faces, ${n[1]} vértices e ${n[2]} arestas.`
+      : `Sólido fechado: ${n[k]} ${parts[mode][0]} · ${parts[mode][1]}.`;
+  }
+  function show(k){
+    key=k;
+    picks.forEach(b=>{
+      const active=b.dataset.k===key;
+      b.classList.toggle('on',active);
+      b.setAttribute('aria-pressed',String(active));
+    });
+    mountSolid(el,key,{annotate:true});
+    describe();
+  }
+  picks.forEach(b=>b.onclick=()=>show(b.dataset.k));
+  marks.forEach(b=>b.onclick=()=>{mode=mode===b.dataset.mark?'':b.dataset.mark;describe();});
+  show(key);
+  showNext();
+}
+const PCOL=['#E25B5B','#4da3ff','#2bb673','#a77bff','#ff8a3d','#36cfc9','#ff7eb6','#e0a800','#6b7bd6','#8d6e63'];
+function drawDots(el,n,k){
+  if(!k){el.innerHTML=`<div class="dgrp" style="max-width:260px">${'<i></i>'.repeat(n)}</div>`;return;}
+  el.innerHTML=Array.from({length:k},(_,j)=>`<div class="dgrp" style="border-color:${PCOL[j%10]}">${`<i style="background:${PCOL[j%10]}"></i>`.repeat(n/k)}<small>${n/k}</small></div>`).join('');
+}
+const PARTS=[['Metade',14,2],['Terça parte',12,3],['Quarta parte',12,4],['Quinta parte',10,5],['Décima parte',30,10]];
+function partsLearnHTML(){return `<p class="key">O nome diz em quantas <b>partes iguais</b> dividir.</p><div class="chips" id="pchips">${PARTS.map(([l,n,k],i)=>`<button class="chip" data-i="${i}">${l} ÷${k}</button>`).join('')}</div><div class="dbox" id="db"></div><p class="lgd" id="pl" style="font-size:1.15rem;text-align:center"></p><p class="hint" style="text-align:center">💡 Tabuada ajuda: 3 × 4 = 12, então 12 ÷ 3 = 4.</p>`;}
+function bindPartsLearn(){const db=document.getElementById('db'),pl=document.getElementById('pl');
+  const show=i=>{const[l,n,k]=PARTS[i];document.querySelectorAll('#pchips .chip').forEach((c,j)=>c.classList.toggle('on',j===i));drawDots(db,n,0);pl.textContent=`${n} objetos…`;
+    setTimeout(()=>{drawDots(db,n,k);pl.innerHTML=`${n} ÷ ${k} = ${n/k} → ${l.toLowerCase()} de ${n} é <b>${n/k}</b>`;},500);};
+  document.querySelectorAll('#pchips .chip').forEach(c=>c.onclick=()=>show(+c.dataset.i)); show(0); showNext();}
+
+/* ---- simulações repartir / agrupar ---- */
+function simHTML(m){
+  if(m.k==='share') return `<div class="pile" id="pile"></div><div class="boxes" id="boxes" style="grid-template-columns:repeat(${Math.min(m.g,5)},minmax(0,1fr))">${m.who.map((w,j)=>`<div class="box"><div class="in" id="bx${j}"></div><span class="n" id="bn${j}">0</span><b>${w}</b></div>`).join('')}</div>
+    <p class="left" id="left"></p><p class="hint" id="press" style="text-align:center">👇 Aperte o botão laranja</p><div class="acts"><button class="act" id="one">▶ Dar 1 para cada</button><button class="act alt" id="all">⏩ Até o fim</button></div>`;
+  return `<div class="pile" id="pile"></div><div class="grps" id="grps"></div><p class="left" id="left"></p><p class="hint" id="press" style="text-align:center">👇 Aperte o botão laranja</p><div class="acts"><button class="act" id="one">⭕ Formar um grupo de ${m.s}</button><button class="act alt" id="all">⏩ Até o fim</button></div>`;
+}
+function runSim(m,done){
+  const pile=document.getElementById('pile'),one=document.getElementById('one'),all=document.getElementById('all'),left=document.getElementById('left');
+  let rest=m.n,timer=null,round=0;
+  const drawPile=()=>{pile.innerHTML=rest?m.e.repeat(rest):'<span style="font-size:1rem;color:#566A74">vazio</span>';};
+  const per=m.k==='share'?m.g:m.s;
+  const end=()=>{one.disabled=all.disabled=true;clearInterval(timer);const pr=document.getElementById('press');if(pr)pr.remove();
+    left.textContent=rest?`Sobrou ${rest} ${m.e} → não dá ${m.k==='share'?'para dar mais 1 para cada':'para formar outro grupo'}. Resto = ${rest}`:'Não sobrou nada! Resto = 0';left.style.color=rest?'':'#2E8B4E';done();};
+  const step=()=>{if(rest<per){end();return;}rest-=per;round++;
+    if(m.k==='share'){for(let j=0;j<m.g;j++){document.getElementById('bx'+j).insertAdjacentText('beforeend',m.e);document.getElementById('bn'+j).textContent=round;}}
+    else document.getElementById('grps').insertAdjacentHTML('beforeend',`<div class="grp">${m.e.repeat(m.s)}</div>`);
+    drawPile(); if(rest<per) end();};
+  drawPile(); if(rest<per) end();
+  one.onclick=step; all.onclick=()=>{one.disabled=all.disabled=true;timer=setInterval(step,380);};
+}
+function bindSimQ(q){runSim(q.t==='share'?{k:'share',n:q.n,g:q.g,e:q.e,who:q.who}:{k:'group',n:q.n,s:q.s,e:q.e},()=>{const a=document.getElementById('after');a.hidden=false;bindNums(a,()=>finish(q));setTimeout(()=>a.scrollIntoView({behavior:'smooth',block:'center'}),150);});}
+
+/* ---- partes ---- */
+function bindParts(q){const db=document.getElementById('db');drawDots(db,q.n,0);
+  document.getElementById('split').onclick=e=>{drawDots(db,q.n,q.k);e.target.disabled=true;};
+  bindNums(card,()=>{drawDots(db,q.n,q.k);document.getElementById('split').disabled=true;finish(q);});}
+
+/* ---- contagem (frequência) ---- */
+function bindTally(q){let n=0;const cnt=q.cats.map(()=>0),ti=document.getElementById('ti');
+  const show=()=>{const[m,v]=q.items[n];ti.textContent=`${m}: ${v} ${v===1?'dia':'dias'}`;};show();
+  card.querySelectorAll('.tally .btn').forEach(b=>b.onclick=()=>{if(n>=q.items.length)return;const k=+b.dataset.i;
+    if(q.cats[k]===q.items[n][1]){cnt[k]++;document.getElementById('tc'+k).textContent='|'.repeat(cnt[k])+' '+cnt[k];n++;msg(true,'Boa! 👍');
+      if(n===q.items.length){ti.textContent='🎉 Contou tudo!';finish(q);}else show();}
+    else wrong(b);});}
+
+/* ---- escolha / planificação / classificar / ligar ---- */
+function bindChoice(q){card.querySelectorAll('.opts .btn').forEach(b=>b.onclick=()=>{
+  if(b.dataset.k==='1'){b.classList.add('ok');card.querySelectorAll('.opts .btn').forEach(x=>x.disabled=true);finish(q);}else{wrong(b,true);b.disabled=true;}});}
+function bindNet(q){card.querySelectorAll('.netopts .btn').forEach(b=>b.onclick=()=>{
+  if(b.dataset.k==='1'){b.classList.add('ok');card.querySelectorAll('.netopts .btn').forEach(x=>x.disabled=true);finish(q);}else{wrong(b,true);b.disabled=true;}});}
+function bindSort(q){const items=shuffle(q.items);let n=0;const bw=document.getElementById('bw');
+  const show=()=>{const it=items[n];bw.innerHTML=`<small>${it[1]}</small>${it[0]}`};show();
+  card.querySelectorAll('.cats .btn').forEach(b=>b.onclick=()=>{if(n>=items.length)return;const it=items[n];
+    if(+b.dataset.i===it[2]){document.getElementById('col'+it[2]).insertAdjacentHTML('beforeend',`<div>${it[1]} ${it[0]}</div>`);n++;msg(true,'Boa! 👍');
+      if(n===items.length){bw.innerHTML='<small>🎉</small>Tudo certo!';card.querySelectorAll('.cats .btn').forEach(x=>x.disabled=true);finish(q);}else show();}
+    else wrong(b);});}
+function bindMatch(q){let sel=null,n=0;const L=card.querySelectorAll('[id^="l"]'),R=card.querySelectorAll('[id^="r"]');
+  L.forEach(b=>b.onclick=()=>{L.forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.i;msg(true,'')});
+  R.forEach(b=>b.onclick=()=>{if(sel===null){msg(false,'Primeiro toque à esquerda 👈');return}
+    if(b.dataset.i===sel){const l=document.getElementById('l'+sel);l.classList.remove('sel');[l,b].forEach(x=>{x.classList.add('ok');x.disabled=true});sel=null;n++;msg(true,'Boa! 👍');if(n===q.pairs.length)finish(q);}
+    else wrong(b);});}
+
+render();
+</script>
+</body>
+</html>

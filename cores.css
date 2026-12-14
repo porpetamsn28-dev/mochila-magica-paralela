@@ -1,0 +1,23 @@
+/* Mochila Mágica · cores do sistema v1 (fonte única) */
+:root{
+  --mm-papel:#F7F3EC; --mm-superficie:#FFFBF5; --mm-ameixa:#3B3346; /* texto, traço e sombra */
+  --mm-lavanda:#C7B8EA; --mm-nevoa:#A9C8E0; --mm-pessego:#F6C6A8; --mm-manteiga:#F3E3A6; --mm-salvia:#B9D3B0;
+  --mm-areia:#E7D5BC; --mm-agua:#B4DCD3; --mm-orquidea:#E2C9E3; /* extensões */
+  /* habilidades */
+  --hab-misterio-numeros:var(--mm-manteiga); --hab-detetive-pistas:var(--mm-nevoa); --hab-missao-possivel:var(--mm-pessego);
+  --hab-mente-aguia:var(--mm-lavanda); --hab-mestre-planos:var(--mm-salvia); --hab-explorador-caminhos:var(--mm-areia);
+  --hab-codigo-secreto:var(--mm-agua); --hab-comandante-robos:var(--mm-orquidea);
+  /* anos */
+  --ano-1:var(--mm-manteiga); --ano-2:var(--mm-salvia); --ano-3:var(--mm-pessego); --ano-4:var(--mm-lavanda); --ano-5:var(--mm-nevoa);
+  /* matérias */
+  --mat-portugues:var(--mm-lavanda); --mat-matematica:var(--mm-manteiga); --mat-ciencias:var(--mm-salvia);
+  --mat-historia:var(--mm-areia); --mat-geografia:var(--mm-agua); --mat-ingles:var(--mm-nevoa);
+  /* tipos de cartão */
+  --cartao-descubra:var(--mm-manteiga); --cartao-exercicios:var(--mm-nevoa); --cartao-quiz:var(--mm-lavanda); --cartao-jogo:var(--mm-salvia);
+  /* quadrado da marca */
+  --mm-raio:28px; --mm-borda:4px solid var(--mm-ameixa); --mm-sombra:6px 6px 0 var(--mm-ameixa);
+  --mm-fonte-titulo:'Fredoka',sans-serif; --mm-fonte-texto:'Nunito',sans-serif;
+  --mm-fonte-corpo:var(--mm-fonte-texto);
+}
+.mm-quadrado{border:var(--mm-borda);border-radius:var(--mm-raio);box-shadow:var(--mm-sombra);color:var(--mm-ameixa)}
+.mm-breve{opacity:.55;border-style:dashed;box-shadow:none}

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do plano ao sólido: planificações</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Baloo 2',system-ui,sans-serif;background:linear-gradient(180deg,#fff7e6,#e9f6ff);color:#24324d;min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:12px 12px 28px}
+  h1{font-size:1.6rem;margin:2px 0 0;text-align:center;color:#2b3a67}
+  .sub{text-align:center;margin:0 0 8px;font-size:1rem;color:#4b5b80}
+  .row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:7px}
+  .row button{font:inherit;font-weight:700;font-size:.98rem;border:3px solid transparent;border-radius:999px;padding:4px 13px;cursor:pointer;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+  .row button.on{border-color:#24324d;transform:translateY(-2px)}
+  .row.vars button{background:#fff;color:#24324d;border-color:#cfd9ea;font-size:.92rem;padding:2px 12px}
+  .row.vars button.on{background:#24324d;color:#fff;border-color:#24324d}
+  .stage{position:relative;height:390px;perspective:950px;border-radius:22px;background:radial-gradient(ellipse at 50% 70%,#ffffff 0%,#dff0ff 70%);box-shadow:inset 0 0 0 3px #cfe3f7;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+  .stage:active{cursor:grabbing}
+  .world{position:absolute;left:50%;top:54%;width:0;height:0;transform-style:preserve-3d}
+  .face{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d}
+  .face>svg{position:absolute;overflow:visible;display:block}
+  .badge{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:3px 14px;font-weight:800;font-size:1rem;box-shadow:0 2px 6px rgba(0,0,0,.12);white-space:nowrap;z-index:2}
+  .hint{position:absolute;bottom:6px;width:100%;text-align:center;font-size:.82rem;color:#6a7a9c}
+  .controls{display:flex;align-items:center;gap:10px;margin:10px 0 2px}
+  .controls .lbl{font-weight:700;font-size:.92rem;white-space:nowrap}
+  input[type=range]{flex:1;accent-color:#ff8a3d;height:30px}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+  .btns button{font:inherit;font-weight:800;font-size:1.05rem;border:none;border-radius:16px;padding:7px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);color:#fff}
+  .play{background:#ff8a3d}.spin{background:#7c6cf2}.guess{background:#2bb673}.dice{background:#e0458b}
+  .btns button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+  .card{background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 3px 10px rgba(0,0,0,.08);margin-top:6px}
+  .card h2{margin:0 0 4px;font-size:1.35rem}
+  .card .net{margin:0 0 6px;color:#6a7a9c;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .item{background:#f3f8ff;border-radius:14px;padding:5px 10px}
+  .item b{display:block;font-size:.82rem;color:#5d6d90}
+  .item span{font-size:1.08rem;font-weight:800}
+  .like{margin:8px 0 0;font-size:1rem}
+  .q{font-size:1.2rem;font-weight:800;text-align:center;margin:4px 0}
+  .party{color:#2bb673}.oops{color:#e0458b}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Do plano ao sólido ✂️📦</h1>
+  <p class="sub">A figura plana dobra e vira uma figura não plana!</p>
+
+  <div class="row" id="cats"></div>
+  <div class="row vars" id="vars"></div>
+
+  <div class="stage" id="stage">
+    <div class="badge" id="badge">Figura plana</div>
+    <div class="world" id="world"></div>
+    <div class="hint">👆 Arraste para girar</div>
+  </div>
+
+  <div class="controls">
+    <span class="lbl">📄 Plana</span>
+    <input type="range" id="slider" min="0" max="1000" value="0" aria-label="Dobrar a planificação">
+    <span class="lbl">📦 Sólido</span>
+  </div>
+
+  <div class="btns">
+    <button class="play" id="play">▶ Montar</button>
+    <button class="dice hidden" id="dice">🎲 Sortear outra</button>
+    <button class="spin" id="spin">🔄 Girar: sim</button>
+    <button class="guess" id="guess">❓ Modo adivinha: não</button>
+  </div>
+
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+/* ---------- geometria 2D ---------- */
+const PAL=['#4da3ff','#ff6b6b','#ffd23f','#2bb673','#a77bff','#ff8a3d','#36cfc9','#ff7eb6'];
+const ORANGE='#ff8a3d', D2R=Math.PI/180;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], add=(a,b)=>[a[0]+b[0],a[1]+b[1]], mul=(a,k)=>[a[0]*k,a[1]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1], len=a=>Math.hypot(a[0],a[1]);
+const centroid=P=>mul(P.reduce((s,p)=>add(s,p),[0,0]),1/P.length);
+const rectPts=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
+function regPts(n,side){
+  const R=side/(2*Math.sin(Math.PI/n)), a0=-Math.PI/2-Math.PI/n, pts=[];
+  for(let k=0;k<n;k++) pts.push([R*Math.cos(a0+2*Math.PI*k/n),R*Math.sin(a0+2*Math.PI*k/n)]);
+  return pts;
+}
+
+class Net{
+  constructor(){this.f=[];}
+  root(pts,color,o={}){this.f.push({pts,color,parent:-1,fold:0,...o});return 0;}
+  attach(p,e,spec,fold,color,o={}){
+    const P=this.f[p].pts, A=P[e], B=P[(e+1)%P.length];
+    const L=len(sub(B,A)), u=mul(sub(B,A),1/L), mid=mul(add(A,B),.5);
+    let out=[-u[1],u[0]];
+    if(dot(out,sub(centroid(P),mid))>0) out=mul(out,-1);
+    let pts;
+    if(spec.t==='rect') pts=[B,A,add(A,mul(out,spec.h)),add(B,mul(out,spec.h))];
+    else if(spec.t==='iso') pts=[B,A,add(mid,mul(out,spec.h))];
+    else if(spec.t==='tri3'){
+      const x=(spec.da**2-spec.db**2+L*L)/(2*L), y=Math.sqrt(Math.max(0,spec.da**2-x*x));
+      pts=[B,A,add(add(A,mul(u,x)),mul(out,y))];
+    } else if(spec.t==='reg'){
+      const n=spec.n, ap=L/(2*Math.tan(Math.PI/n)), R=L/(2*Math.sin(Math.PI/n)), c=add(mid,mul(out,ap));
+      const aB=Math.atan2(B[1]-c[1],B[0]-c[0]), aA=Math.atan2(A[1]-c[1],A[0]-c[0]);
+      let st=aA-aB; while(st>Math.PI)st-=2*Math.PI; while(st<-Math.PI)st+=2*Math.PI;
+      pts=[]; for(let k=0;k<n;k++) pts.push([c[0]+R*Math.cos(aB+k*st),c[1]+R*Math.sin(aB+k*st)]);
+    }
+    this.f.push({pts,color,parent:p,A,B,fold,...o});
+    return this.f.length-1;
+  }
+}
+
+/* planificação feita de quadradinhos (cubo) */
+function gridNet(cells,s,rootIdx,foldOv={}){
+  const net=new Net(), sq=([x,y])=>[[x*s,y*s],[(x+1)*s,y*s],[(x+1)*s,(y+1)*s],[x*s,(y+1)*s]];
+  const idx=new Map([[rootIdx,0]]), q=[rootIdx];
+  net.root(sq(cells[rootIdx]),PAL[0]);
+  while(q.length){
+    const c=q.shift(), [cx,cy]=cells[c];
+    cells.forEach(([x,y],j)=>{
+      if(idx.has(j)||Math.abs(x-cx)+Math.abs(y-cy)!==1) return;
+      let A,B;
+      if(x===cx+1){A=[(cx+1)*s,cy*s];B=[(cx+1)*s,(cy+1)*s];}
+      else if(x===cx-1){A=[cx*s,cy*s];B=[cx*s,(cy+1)*s];}
+      else if(y===cy+1){A=[cx*s,(cy+1)*s];B=[(cx+1)*s,(cy+1)*s];}
+      else {A=[cx*s,cy*s];B=[(cx+1)*s,cy*s];}
+      net.f.push({pts:sq([x,y]),color:PAL[net.f.length%PAL.length],parent:idx.get(c),A,B,fold:foldOv[j]??90});
+      idx.set(j,net.f.length-1); q.push(j);
+    });
+  }
+  return net;
+}
+
+/* bloco retangular a x b x c */
+function box(v){
+  const a=92,b=58,c=44,n=new Net(); n.root(rectPts(a,b),PAL[0]);
+  const R=h=>({t:'rect',h});
+  if(v===1){
+    const t=n.attach(0,0,R(c),90,PAL[1]); n.attach(t,2,R(b),90,PAL[2]);
+    n.attach(0,2,R(c),90,PAL[3]); n.attach(0,3,R(c),90,PAL[4]); n.attach(0,1,R(c),90,PAL[5]);
+  } else {
+    const s1=n.attach(0,1,R(c),90,PAL[1]), top=n.attach(s1,2,R(a),90,PAL[2]); n.attach(top,2,R(c),90,PAL[3]);
+    n.attach(0,0,R(c),90,PAL[4]);
+    if(v===2) n.attach(0,2,R(c),90,PAL[5]); else n.attach(top,3,R(c),90,PAL[5]);
+  }
+  return n;
+}
+
+/* prisma: faixa de retângulos ou estrela */
+function prism(nS,s,L,star){
+  const net=new Net(); net.root(regPts(nS,s),PAL[0]);
+  if(star){
+    let first;
+    for(let k=0;k<nS;k++){const r=net.attach(0,k,{t:'rect',h:L},90,PAL[1+k%7]); if(!k) first=r;}
+    net.attach(first,2,{t:'reg',n:nS},90,PAL[0]);
+    return net;
+  }
+  const s0=net.attach(0,0,{t:'rect',h:L},90,PAL[1]);
+  const nr=Math.floor((nS-1)/2), nl=nS-1-nr;
+  let p=s0; for(let k=0;k<nr;k++) p=net.attach(p,k?2:1,{t:'rect',h:s},360/nS,PAL[(2+k)%8]);
+  p=s0; for(let k=0;k<nl;k++) p=net.attach(p,k?2:3,{t:'rect',h:s},360/nS,PAL[(2+nr+k)%8]);
+  net.attach(s0,2,{t:'reg',n:nS},90,PAL[0]);
+  return net;
+}
+
+/* pirâmide em estrela (triângulos em volta da base) */
+function pyrStar(nS,s,H){
+  const net=new Net(); net.root(regPts(nS,s),PAL[2]);
+  const a=s/(2*Math.tan(Math.PI/nS)), sl=Math.hypot(H,a), fold=180-Math.atan2(H,a)/D2R;
+  for(let k=0;k<nS;k++) net.attach(0,k,{t:'iso',h:sl},fold,[PAL[1],PAL[0],PAL[3],PAL[4],PAL[5],PAL[6]][k%6]);
+  return net;
+}
+
+/* pirâmide/cone em leque (triângulos encadeados pela ponta) */
+function fan(nS,side,l,seam,color){
+  const net=new Net(); net.root(regPts(nS,side),'#4da3ff');
+  const R=side/(2*Math.sin(Math.PI/nS)), a=side/(2*Math.tan(Math.PI/nS)), H=Math.sqrt(l*l-R*R);
+  const baseFold=180-Math.atan2(H,a)/D2R;
+  const V=k=>[R*Math.cos(2*Math.PI*k/nS),R*Math.sin(2*Math.PI*k/nS),0], ap=[0,0,H];
+  const s3=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]];
+  const cr=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+  const nz=p=>{const m=Math.hypot(...p);return p.map(x=>x/m);};
+  const nr=k=>nz(cr(s3(V(k+1),V(k)),s3(ap,V(k))));
+  const n0=nr(0),n1=nr(1), latFold=Math.acos(n0[0]*n1[0]+n0[1]*n1[1]+n0[2]*n1[2])/D2R;
+  const hh=Math.sqrt(l*l-side*side/4), col=k=>seam?color:PAL[(1+k)%8], o={seam};
+  const t0=net.attach(0,0,{t:'iso',h:hh},baseFold,col(0),o);
+  const cr_=Math.floor((nS-1)/2), cl=nS-1-cr_;
+  let p=t0; for(let k=0;k<cr_;k++) p=net.attach(p,k?2:1,{t:'tri3',da:side,db:l},latFold,col(k+1),o);
+  p=t0; for(let k=0;k<cl;k++) p=net.attach(p,k?1:2,{t:'tri3',da:l,db:side},latFold,col(cr_+k+1),o);
+  return net;
+}
+
+/* cilindro */
+function cyl(v){
+  const N=24,r=36,Hc=105,sw=2*r*Math.sin(Math.PI/N),net=new Net(),o={seam:true};
+  net.root(regPts(N,sw),'#4da3ff');
+  const s0=net.attach(0,0,{t:'rect',h:Hc},90,ORANGE,o);
+  const nr=11,nl=12; let p=s0,last;
+  for(let k=0;k<nr;k++){p=net.attach(p,k?2:1,{t:'rect',h:sw},360/N,ORANGE,o); last=p;}
+  p=s0; for(let k=0;k<nl;k++) p=net.attach(p,k?2:3,{t:'rect',h:sw},360/N,ORANGE,o);
+  if(v===1) net.attach(s0,2,{t:'reg',n:N},90,'#2bb673');
+  else net.attach(last,3,{t:'reg',n:N},90,'#2bb673');
+  return net;
+}
+
+/* ---------- catálogo ---------- */
+const SOLIDS={
+  cubo:{nome:'Cubo',cor:'#4da3ff',faces:'6 quadrados',vert:'8',arest:'12',rola:'Não',like:'dado, cubo mágico, caixinha de presente',extra:'Sabia? Existem 11 jeitos diferentes de planificar um cubo!'},
+  bloco:{nome:'Bloco retangular',cor:'#ff6b6b',faces:'6 retângulos',vert:'8',arest:'12',rola:'Não',like:'caixa de sapato, tijolo, livro',extra:'Também é chamado de paralelepípedo.'},
+  pr3:{nome:'Prisma de base triangular',cor:'#2bb673',faces:'2 triângulos + 3 retângulos',vert:'6',arest:'9',rola:'Não',like:'barraca de acampar, telhado de casa'},
+  pr5:{nome:'Prisma de base pentagonal',cor:'#2bb673',faces:'2 pentágonos + 5 retângulos',vert:'10',arest:'15',rola:'Não',like:'algumas caixas de presente'},
+  pr6:{nome:'Prisma de base hexagonal',cor:'#2bb673',faces:'2 hexágonos + 6 retângulos',vert:'12',arest:'18',rola:'Não',like:'lápis sem ponta, porca de parafuso, favo de mel'},
+  pi3:{nome:'Pirâmide de base triangular',cor:'#e0a800',faces:'4 triângulos',vert:'4',arest:'6',rola:'Não',like:'algumas embalagens e peças de brinquedo'},
+  pi4:{nome:'Pirâmide de base quadrada',cor:'#e0a800',faces:'1 quadrado + 4 triângulos',vert:'5',arest:'8',rola:'Não',like:'pirâmides do Egito'},
+  pi5:{nome:'Pirâmide de base pentagonal',cor:'#e0a800',faces:'1 pentágono + 5 triângulos',vert:'6',arest:'10',rola:'Não',like:'telhado de algumas torres'},
+  pi6:{nome:'Pirâmide de base hexagonal',cor:'#e0a800',faces:'1 hexágono + 6 triângulos',vert:'7',arest:'12',rola:'Não',like:'telhado de quiosque'},
+  cil:{nome:'Cilindro',cor:'#ff8a3d',faces:'2 círculos + 1 parte curva',vert:'0 (não tem pontas)',arest:'2 (curvas)',rola:'Sim! 🛞',like:'lata, rolo de papel, cano'},
+  cone:{nome:'Cone',cor:'#ff8a3d',faces:'1 círculo + 1 parte curva',vert:'1 (a ponta)',arest:'1 (curva)',rola:'Sim, em roda! 🛞',like:'casquinha de sorvete, chapéu de festa, cone de trânsito'}
+};
+const S6=Math.sqrt(2/3);
+const CATS=[
+  {nome:'Cubo',cor:'#4da3ff',items:[
+    {label:'Jeito 1',solid:'cubo',make:()=>gridNet([[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],62,2)},
+    {label:'Jeito 2',solid:'cubo',make:()=>gridNet([[0,0],[0,1],[1,1],[2,1],[3,1],[0,2]],62,2)},
+    {label:'Jeito 3',solid:'cubo',make:()=>gridNet([[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]],62,2)},
+    {label:'Jeito 4',solid:'cubo',make:()=>gridNet([[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],62,2)},
+    {label:'Jeito 5',solid:'cubo',make:()=>gridNet([[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]],58,2)},
+    {label:'Jeito 6',solid:'cubo',make:()=>gridNet([[1,0],[0,1],[1,1],[2,1],[3,1],[2,2]],62,2)}
+  ]},
+  {nome:'Bloco retangular',cor:'#ff6b6b',items:[
+    {label:'Jeito 1',solid:'bloco',make:()=>box(1)},
+    {label:'Jeito 2',solid:'bloco',make:()=>box(2)},
+    {label:'Jeito 3',solid:'bloco',make:()=>box(3)}
+  ]},
+  {nome:'Prismas',cor:'#2bb673',items:[
+    {label:'Triangular',solid:'pr3',make:()=>prism(3,74,105)},
+    {label:'Pentagonal',solid:'pr5',make:()=>prism(5,52,100)},
+    {label:'Hexagonal',solid:'pr6',make:()=>prism(6,44,100)},
+    {label:'Hexagonal (jeito 2)',solid:'pr6',make:()=>prism(6,44,80,true)}
+  ]},
+  {nome:'Pirâmides',cor:'#e0a800',items:[
+    {label:'Triangular',solid:'pi3',make:()=>pyrStar(3,90,90*S6)},
+    {label:'Triangular (jeito 2)',solid:'pi3',make:()=>{
+      const s=80,n=new Net(); n.root([[0,0],[s,0],[s/2,s*Math.sqrt(3)/2]],PAL[2]);
+      const f=180-Math.acos(1/3)/D2R, T={t:'tri3',da:s,db:s};
+      const t2=n.attach(0,1,T,f,PAL[1]), t3=n.attach(t2,1,T,f,PAL[0]); n.attach(t3,2,T,f,PAL[3]); return n;}},
+    {label:'Quadrada',solid:'pi4',make:()=>pyrStar(4,80,70)},
+    {label:'Quadrada (jeito 2)',solid:'pi4',make:()=>fan(4,72,88)},
+    {label:'Pentagonal',solid:'pi5',make:()=>pyrStar(5,58,72)},
+    {label:'Hexagonal',solid:'pi6',make:()=>pyrStar(6,48,70)}
+  ]},
+  {nome:'Cilindro e cone',cor:'#ff8a3d',items:[
+    {label:'Cilindro',solid:'cil',make:()=>cyl(1)},
+    {label:'Cilindro (jeito 2)',solid:'cil',make:()=>cyl(2)},
+    {label:'Cone',solid:'cone',make:()=>fan(24,2*40*Math.sin(Math.PI/24),100,true,ORANGE)}
+  ]},
+  {nome:'Pegadinhas 🤔',cor:'#e0458b',items:[
+    {label:'6 em fila',peg:'Seis quadrados em fila <b>não</b> formam um cubo! Duas faces ficam uma em cima da outra e os dois lados ficam abertos.',
+     make:()=>gridNet([[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],50,0,{4:78})},
+    {label:'Tampas juntas',peg:'As duas tampas ficaram do <b>mesmo lado</b>! Uma fica em cima da outra e o outro lado fica aberto. Não forma cubo.',
+     make:()=>gridNet([[1,1],[0,1],[2,1],[3,1],[1,0],[2,0]],62,0,{5:80})},
+    {label:'Cubo com 5',peg:'Só tem <b>5 quadrados</b>! O cubo precisa de 6 faces, então fica um buraco.',
+     make:()=>gridNet([[1,0],[0,1],[1,1],[2,1],[3,1]],62,2)}
+  ]}
+];
+const ALL=CATS.flatMap((c,ci)=>c.items.map((it,ii)=>({ci,ii})));
+
+/* ---------- 3D (mesma conta que o CSS faz) ---------- */
+const mMul=(a,b)=>{const r=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)r[i*4+j]=a[i*4]*b[j]+a[i*4+1]*b[4+j]+a[i*4+2]*b[8+j]+a[i*4+3]*b[12+j];return r;};
+const mT=(x,y)=>[1,0,0,x,0,1,0,y,0,0,1,0,0,0,0,1];
+const mRz=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,0,s,c,0,0,0,0,1,0,0,0,0,1];};
+const mRx=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,0,c,-s,0,0,s,c,0,0,0,0,1];};
+const toLocal=(P,O,th)=>{const d=sub(P,O),c=Math.cos(th),s=Math.sin(th);return[d[0]*c+d[1]*s,-d[0]*s+d[1]*c];};
+
+const world=document.getElementById('world'), stage=document.getElementById('stage');
+const slider=document.getElementById('slider'), badge=document.getElementById('badge');
+const card=document.getElementById('card'), playBtn=document.getElementById('play');
+let net=null, ci=0, ii=0, t=0, rx=56, rz=-25, spin=true, guess=false, k=1;
+
+function svgFor(f){
+  const P=f.loc, xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
+  const x0=Math.min(...xs)-2,y0=Math.min(...ys)-2,w=Math.max(...xs)-x0+2,h=Math.max(...ys)-y0+2;
+  const pts=P.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+  const st=f.seam?`stroke="${f.color}" stroke-width="1.3"`:`stroke="rgba(30,40,70,.6)" stroke-width="2" stroke-linejoin="round"`;
+  return `<svg style="left:${x0}px;top:${y0}px" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}"><polygon points="${pts}" fill="${f.color}" fill-opacity="${f.seam?1:.92}" ${st}/></svg>`;
+}
+
+function load(){
+  const it=CATS[ci].items[ii];
+  net=it.make(); world.innerHTML='';
+  net.f.forEach(f=>{
+    if(f.parent<0){f.O=[0,0];f.th=0;}
+    else{f.O=f.A;f.th=Math.atan2(f.B[1]-f.A[1],f.B[0]-f.A[0]);}
+    f.loc=f.pts.map(P=>toLocal(P,f.O,f.th));
+    f.s=centroid(f.loc)[1]>=0?1:-1;
+    const el=document.createElement('div'); el.className='face'; el.innerHTML=svgFor(f); f.el=el;
+    if(f.parent>=0){const p=net.f[f.parent]; f.aP=toLocal(f.O,p.O,p.th); f.dth=f.th-p.th; p.el.appendChild(el);}
+    else world.appendChild(el);
+  });
+  const all=net.f.flatMap(f=>f.pts), xs=all.map(p=>p[0]), ys=all.map(p=>p[1]);
+  const W=Math.max(...xs)-Math.min(...xs), H=Math.max(...ys)-Math.min(...ys);
+  k=Math.min(1.45,(stage.clientWidth*0.84)/Math.max(W,H*0.8),300/Math.max(W,H*0.8));
+  drawButtons(); stopAnim(); lastKey=''; setT(0);
+}
+
+function setT(v){ t=Math.max(0,Math.min(1,v)); slider.value=Math.round(t*1000);
+  slider.setAttribute('aria-valuetext',t===0?'Planificação aberta':t===1?'Sólido fechado':Math.round(t*100)+'% fechado');
+  render(); updateText(); }
+
+function render(){
+  if(!net) return;
+  let mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9];
+  net.f.forEach(f=>{
+    const a=f.s*f.fold*t*D2R;
+    if(f.parent<0) f.M=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+    else{
+      f.el.style.transform=`translate(${f.aP[0]}px,${f.aP[1]}px) rotate(${f.dth}rad) rotateX(${a}rad)`;
+      f.M=mMul(mMul(mMul(net.f[f.parent].M,mT(f.aP[0],f.aP[1])),mRz(f.dth)),mRx(a));
+    }
+    const M=f.M;
+    for(const [x,y] of f.loc){
+      const p=[M[0]*x+M[1]*y+M[3],M[4]*x+M[5]*y+M[7],M[8]*x+M[9]*y+M[11]];
+      for(let i=0;i<3;i++){if(p[i]<mn[i])mn[i]=p[i];if(p[i]>mx[i])mx[i]=p[i];}
+    }
+  });
+  const c=[0,1,2].map(i=>(mn[i]+mx[i])/2);
+  world.style.transform=`scale(${k}) rotateX(${rx}deg) rotateZ(${rz}deg) translate3d(${-c[0]}px,${-c[1]}px,${-c[2]}px)`;
+}
+
+let lastKey='';
+function updateText(){
+  const it=CATS[ci].items[ii], S=SOLIDS[it.solid];
+  const state=t<0.02?'plana':(t>0.99?'fim':'meio');
+  badge.textContent=state==='plana'?'📄 Figura plana (planificação)':state==='meio'?'✂️ Dobrando...':(it.peg?'😮 Não fechou!':'📦 Figura não plana (sólido)');
+  playBtn.textContent=t>0.5?'◀ Desmontar':'▶ Montar';
+  const key=ci+'-'+ii+state+guess; if(key===lastKey) return; lastKey=key;
+  if(guess && state!=='fim'){
+    card.innerHTML=`<p class="q">❓ Que sólido esta planificação vai formar?</p><p style="text-align:center;margin:0">Será que fecha certinho? Dê seu palpite e aperte <b>Montar</b>!</p>`;
+    return;
+  }
+  if(it.peg){
+    card.innerHTML=`<h2 class="oops">🤔 Pegadinha: ${it.label}</h2><p class="like">${state==='fim'?it.peg:'Será que esta planificação forma um <b>cubo</b>? Pense antes de montar!'}</p>`;
+    return;
+  }
+  card.innerHTML=`
+    <h2 style="color:${S.cor}">${guess?'<span class="party">🎉 É: </span>':''}${S.nome}</h2>
+    <p class="net">${it.label.startsWith('Jeito')||it.label.includes('jeito')?'Planificação: '+it.label.toLowerCase():''}</p>
+    <div class="grid">
+      <div class="item"><b>Faces</b><span>${S.faces}</span></div>
+      <div class="item"><b>Vértices (pontas)</b><span>${S.vert}</span></div>
+      <div class="item"><b>Arestas</b><span>${S.arest}</span></div>
+      <div class="item"><b>Rola?</b><span>${S.rola}</span></div>
+    </div>
+    <p class="like">🔎 <b>Parece com:</b> ${S.like}</p>
+    ${S.extra?`<p class="like">💡 ${S.extra}</p>`:''}`;
+}
+
+const catsDiv=document.getElementById('cats'), varsDiv=document.getElementById('vars');
+function drawButtons(){
+  catsDiv.classList.toggle('hidden',guess); varsDiv.classList.toggle('hidden',guess);
+  document.getElementById('dice').classList.toggle('hidden',!guess);
+  catsDiv.innerHTML=''; varsDiv.innerHTML='';
+  CATS.forEach((c,i)=>{
+    const b=document.createElement('button'); b.textContent=c.nome; b.style.background=c.cor;
+    if(i===ci) b.classList.add('on'); b.onclick=()=>{ci=i;ii=0;load();}; catsDiv.appendChild(b);
+  });
+  CATS[ci].items.forEach((it,j)=>{
+    const b=document.createElement('button'); b.textContent=it.label;
+    if(j===ii) b.classList.add('on'); b.onclick=()=>{ii=j;load();}; varsDiv.appendChild(b);
+  });
+}
+
+const reduceNet=()=>document.documentElement.classList.contains('menos-movimento')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+let anim=null;
+function stopAnim(){if(anim){cancelAnimationFrame(anim.raf);anim=null;}}
+playBtn.onclick=()=>{
+  stopAnim();
+  const from=t,to=t>0.5?0:1;
+  if(reduceNet()){setT(to);return;}
+  const dur=2600*Math.abs(to-from)+200,start=performance.now();
+  const step=now=>{
+    let p=reduceNet()?1:Math.min(1,(now-start)/dur); p=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    setT(from+(to-from)*p);
+    if(p<1) anim.raf=requestAnimationFrame(step); else anim=null;
+  };
+  anim={raf:requestAnimationFrame(step)};
+};
+slider.oninput=()=>{stopAnim();setT(slider.value/1000);};
+document.getElementById('spin').onclick=e=>{spin=!spin;e.target.textContent='🔄 Girar: '+(spin?'sim':'não');};
+function sortear(){
+  let r; do{r=ALL[Math.floor(Math.random()*ALL.length)];}while(ALL.length>1&&r.ci===ci&&r.ii===ii);
+  ci=r.ci; ii=r.ii; load();
+}
+document.getElementById('dice').onclick=sortear;
+document.getElementById('guess').onclick=e=>{
+  guess=!guess; e.target.textContent='❓ Modo adivinha: '+(guess?'sim':'não');
+  if(guess) sortear(); else load();
+};
+
+let drag=null;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);});
+stage.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  rz-=(e.clientX-drag.x)*0.5; rx=Math.max(0,Math.min(90,rx-(e.clientY-drag.y)*0.4));
+  drag={x:e.clientX,y:e.clientY}; render();
+});
+const endDrag=()=>drag=null;
+stage.addEventListener('pointerup',endDrag); stage.addEventListener('pointercancel',endDrag);
+(function loop(){ if(!document.hidden&&!reduceNet()&&spin&&!drag&&t>0.99){rz+=0.35;render();} requestAnimationFrame(loop); })();
+let lastW=0;window.addEventListener('resize',()=>{if(Math.abs(stage.clientWidth-lastW)>20){lastW=stage.clientWidth;const v=t;load();setT(v);}});
+
+lastW=stage.clientWidth;load();
+</script>
+</body>
+</html>
