@@ -1,7 +1,7 @@
 // Reaproveitado de beca4c55. O perfil fica no aparelho, fora do estado da partida.
 import { avatarPorId } from "../../lib/mm-avatar.js";
 import { avatarHumano } from "../../lib/mm-avatar-humano.js";
-import { charadasDoAno, charadasLegadasDoAno } from "./trilha-charadas.js";
+import { charadasDoAno, charadasLegadasDoAno, charadasV2DoAno } from "./trilha-charadas.js";
 
 export const AVATARES = {
   coelho: { nome: "Coelho", simbolo: "🐰" },
@@ -97,8 +97,10 @@ function perguntar(partida, banco, saida = false) {
 
 export function buscarCharada(ano, id) {
   if (typeof id !== "string") return null;
-  const banco = id.startsWith("charada-v2-") ? charadasDoAno(ano) : charadasLegadasDoAno(ano);
-  return banco.find(q => q.id === id) || null;
+  let bancoDoAno = charadasDoAno;
+  if (id.startsWith("charada-v2-")) bancoDoAno = charadasV2DoAno;
+  else if (id.startsWith("charada-")) bancoDoAno = charadasLegadasDoAno;
+  return bancoDoAno(ano).find(q => q.id === id) || null;
 }
 
 export function iniciarCharada(partida, pendencia = {}) {

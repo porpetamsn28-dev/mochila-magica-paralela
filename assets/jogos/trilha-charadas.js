@@ -1,6 +1,7 @@
 import { pistasAventura } from "./charadas-aventura.js";
 import { acervo } from "./charadas-acervo.js";
 import { charadasAno1, charadasAno2 } from "./charadas-anos12.js";
+import { bancosR2 } from "./charadas-r2.js";
 // Banco anterior conservado para partidas já salvas.
 // A resposta é calculada junto com o enunciado para evitar gabaritos divergentes.
 export function charadasLegadasDoAno(ano) {
@@ -46,8 +47,16 @@ export function charadasLegadasDoAno(ano) {
   return lista;
 }
 
-export function charadasDoAno(ano) {
+// Mantém os IDs, enunciados e gabaritos das partidas salvas na prévia anterior.
+export function charadasV2DoAno(ano) {
   if (![1, 2, 3, 4, 5].includes(ano)) throw new RangeError("Ano inválido");
   const itens = ano === 1 ? charadasAno1 : ano === 2 ? charadasAno2 : [...pistasAventura, ...acervo[ano]];
   return itens.map((q, i) => ({ ...q, id: `charada-v2-${ano}-${i + 1}` }));
+}
+
+export function charadasDoAno(ano) {
+  if (![1, 2, 3, 4, 5].includes(ano)) throw new RangeError("Ano inválido");
+  return bancosR2[ano].map(({ id, enunciado, opcoes, correta }) => ({
+    id, texto: enunciado, opcoes, correta,
+  }));
 }
