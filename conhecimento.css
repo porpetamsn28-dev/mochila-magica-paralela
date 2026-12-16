@@ -234,3 +234,86 @@ html:not(.mm-contrast) #telaJogo #teclado .key{
 #telaJogo #teclado .key:nth-child(4n){--cara:#a2e6bf!important}
 #telaJogo #teclado .key:disabled{opacity:.55;text-decoration:line-through}
 #telaJogo #teclado .key.ok{--cara:#8fe1b4!important;opacity:1;text-decoration:none}
+
+/* Início — artes aprovadas da ordem 15/04 */
+body.mm-console.inicio-arvore::before {
+  background: linear-gradient(#0a343b1a, #113e321a 46%, #12322790),
+    url("./assets/retomada-15-04/vale.png") center / cover no-repeat;
+  opacity: 1;
+}
+html:not([data-arvore="1"]) body.mm-console.inicio-arvore::before {
+  background: linear-gradient(#0a343b39, #12322780),
+    var(--paisagem) center / cover no-repeat;
+  opacity: 1;
+}
+.mm-console #app-root .mundo-retomada {
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+  padding: calc(24px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    calc(20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  gap: clamp(10px, 2dvh, 24px);
+}
+.mundo-retomada .inicio-destaque {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  display: grid;
+  justify-items: center;
+  padding: clamp(12px, 3vw, 24px);
+  border-radius: 30px;
+  --vidro: rgba(13, 56, 65, .68);
+}
+.inicio-destaque h1 { margin: 0; width: min(100%, 460px); }
+.inicio-marca { display: block; width: 100%; height: auto; }
+.inicio-jogo-destaque {
+  display: grid;
+  grid-template-columns: minmax(72px, clamp(92px, 24vw, 170px)) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, 2vw, 18px);
+}
+.inicio-jogo-destaque > img { display: block; width: 100%; height: auto; filter: var(--sombra); }
+.inicio-jogo-destaque h2 { margin: 0 0 5px; font: 600 clamp(1.55rem, 5vw, 2.7rem)/1.06 Fredoka, system-ui, sans-serif; }
+.inicio-jogo-destaque p { margin: 0; color: white; max-width: 27ch; }
+.mundo-retomada .inicio-paisagem {
+  z-index: 2;
+  grid-row: 2;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+.inicio-semente {
+  display: block;
+  width: min(52%, 235px);
+  height: auto;
+  pointer-events: none;
+  filter: var(--sombra);
+}
+html:not([data-arvore="1"]) .inicio-semente { display: none; }
+.inicio-paisagem .pedir-ajuda { position: absolute; right: 0; bottom: 3px; }
+.inicio-paisagem .pedir-ajuda .figura-hd { width: 30px; height: 33px; object-fit: contain; }
+.mm-console #app-root .mundo-retomada #fala-madia { top: calc(100% + 8px); }
+.mm-console #app-root .mundo-retomada .mundo-rodape {
+  grid-row: 3;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mundo-retomada .mundo-rodape a { --vidro: rgba(10, 52, 54, .72); }
+.mundo-retomada .mundo-rodape .inicio-avatar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(45px, 70px) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  justify-items: start;
+  width: 100%;
+  padding: 8px 14px;
+  text-align: left;
+}
+.inicio-avatar [data-avatar-chip-img] { grid-row: 1 / -1; width: 58px; height: 58px; }
+.inicio-avatar span { font-size: 1.35rem; }
+.inicio-avatar small { font-family: Nunito, system-ui, sans-serif; }
+.mm-console #app-root .mundo-retomada .mundo-anos { grid-row: 4; margin-top: 0; }
+@media (max-width: 420px) {
+  .mundo-retomada .inicio-destaque { padding-inline: 12px; border-radius: 24px; }
+  .inicio-jogo-destaque p { font-size: .9rem; }
+}

@@ -446,39 +446,51 @@ function renderAnoCarousel() {
 }
 
 function renderInicio() {
-  const perfil=lerAvatar();
-  return `<section class="page console-lobby mundo">
-    <h1 class="visually-hidden">Mochila Mágica</h1>
+  const perfil = lerAvatar();
+  return `<section class="page console-lobby mundo mundo-retomada">
     <span class="visually-hidden" data-nome-arvore></span>
-    <div class="entrada-jogo">
-      <a class="jogar-palavra" href="${rotaPalavra}" data-console-launch aria-label="Jogar Palavra Secreta">
-        ${figura("mochila")}<span>Palavra Secreta</span>
-      </a>
-      <button class="pedir-ajuda" aria-label="Chamar Madia" aria-controls="fala-madia" aria-expanded="false">+</button>
-    </div>
-    <aside id="fala-madia" hidden>
-      ${figura("madia")}
-      <div><b>Madia</b><button type="button" aria-label="Fechar ajuda">×</button>
-        <details><summary>Ler dica</summary><p>Toque na mochila para jogar. Ouça a dica e diga uma letra ou a palavra inteira. Também dá para usar o teclado.</p></details>
+    <header class="inicio-destaque mm-glass">
+      <h1>
+        <img class="inicio-marca" src="./assets/retomada-15-04/mundo-magico-da-madia-640.png"
+          srcset="./assets/retomada-15-04/mundo-magico-da-madia-640.png 640w, ./assets/retomada-15-04/mundo-magico-da-madia.png 1720w"
+          sizes="(max-width: 600px) 82vw, 460px" width="640" height="238" alt="Mundo Mágico da Mádia">
+      </h1>
+      <div class="inicio-jogo-destaque">
+        <img src="./assets/retomada-15-04/mochila-pouso.png" width="1254" height="1254" alt="">
+        <div>
+          <h2>Palavra Secreta</h2>
+          <p>Uma dica, algumas letras e uma palavra para descobrir.</p>
+        </div>
       </div>
-    </aside>
-    <div class="mundo-espaco" aria-hidden="true">
-      <img class="mundo-semente" src="./assets/conhecimento/morrinho-semente.webp" alt="">
+    </header>
+    <div class="inicio-paisagem">
+      <img class="inicio-semente" src="./assets/retomada-15-04/morrinho-semente.webp" width="960" height="640" alt="">
+      <button class="pedir-ajuda" type="button" aria-label="Pedir uma dica à Mádia" aria-controls="fala-madia" aria-expanded="false">
+        ${figura("madia")}
+      </button>
+      <aside id="fala-madia" hidden>
+        ${figura("madia")}
+        <div><b>Mádia</b><button type="button" aria-label="Fechar ajuda">×</button>
+          <details><summary>Ler dica</summary><p>Abra Jogos e escolha Palavra Secreta. Ouça a dica e tente uma letra ou a palavra inteira.</p></details>
+        </div>
+      </aside>
     </div>
+    <nav class="mundo-rodape" aria-label="Como você quer explorar?">
+      <a class="inicio-avatar" href="#/avatar" data-avatar-chip aria-label="${textoAvatar(perfil)}. Avatar atual: ${perfil.nome}">
+        <img data-avatar-chip-img src="${perfil.src}" alt="">
+        <span>Avatar</span>
+        <small>${lerCriacao() ? "Personalizar seu avatar" : "Crie seu avatar para continuar"}</small>
+      </a>
+      <a href="#/anos" aria-label="Aprender por ano">${arteClareira("anos")}<span>Anos</span></a>
+      <a href="#/habilidades" aria-label="Desenvolver habilidades">${arteClareira("habilidades")}<span>Habilidades</span></a>
+      <a href="#/jogos">${arteClareira("jogos")}<span>Jogos</span></a>
+      <a href="#/multiplayer" aria-label="Jogar com amigos"><img src="./assets/ord-build-004/imagens/exploradora.png" alt=""><span>Amigos</span></a>
+    </nav>
     <section class="mundo-anos" aria-label="Escolha o seu ano">
       <div class="mm-ano-carousel" data-ano-carousel tabindex="0" aria-label="Anos escolares, deslize para o lado">
         ${renderAnoCarousel()}
       </div>
     </section>
-    <nav class="mundo-rodape" aria-label="Atalhos do início">
-      <a href="#/anos" aria-label="Aprender por ano">${arteClareira("anos")}<span>Anos</span></a>
-      <a href="#/habilidades" aria-label="Desenvolver habilidades">${arteClareira("habilidades")}<span>Habilidades</span></a>
-      <a href="#/avatar" data-avatar-chip aria-label="${textoAvatar(perfil)}. Avatar atual: ${perfil.nome}">
-        <img data-avatar-chip-img src="${perfil.src}" alt="" /><span>Avatar</span>
-      </a>
-      <a href="#/jogos">${arteClareira("jogos")}<span>Jogos</span></a>
-      <a href="#/multiplayer" aria-label="Jogar com amigos"><img src="./assets/ord-build-004/imagens/exploradora.png" alt=""><span>Amigos</span></a>
-    </nav>
   </section>`;
 }
 
