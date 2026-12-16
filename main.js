@@ -1,3 +1,4 @@
+import { falarJessica } from "./lib/mm-jessica.js";
 import { iconMateria } from "./lib/mm-icones.js";
 import { montarTrilha, telaTrilha } from "./lib/mm-trilha.js";
 import { arteClareira, conectarClareira } from "./lib/mm-clareira.js";
@@ -508,12 +509,7 @@ function conectarMadia() {
     if(!painel.hidden) return fechar();
     painel.hidden=false;
     btn.setAttribute("aria-expanded","true");
-    const auto=consoleControls.autoRead();
-    painel.querySelector("details").open=!consoleControls.voiceEnabled()||!auto;
-    if(auto && consoleControls.voiceEnabled()) {
-      window.MMExperiencia?.unlock();
-      window.MMExperiencia?.speak(painel.querySelector("p").textContent,{respectReducedMotion:false}).catch(()=>{painel.querySelector("details").open=true});
-    }
+    painel.querySelector("details").open=true;
   };
 }
 
@@ -1091,6 +1087,7 @@ function conectarMultiplayerUi() {
     try {
       criarSessao(jogadores);
       showToast("Partida pronta. Vez do primeiro amigo!");
+      falarJessica("turno", consoleControls.autoRead);
       atualizarPlacar();
     } catch (err) {
       showToast(err?.message || "Não deu para começar a partida.");
@@ -1101,6 +1098,7 @@ function conectarMultiplayerUi() {
     if (e.target.closest("[data-mp-proximo]")) {
       avancarTurno();
       atualizarPlacar();
+      falarJessica("turno", consoleControls.autoRead);
       return;
     }
     if (e.target.closest("[data-mp-ponto]")) {

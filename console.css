@@ -188,7 +188,8 @@ html.menos-movimento .console-backdrop-video { display: none; }
   display: flex !important;
   flex-direction: row !important;
   justify-content: flex-end;
-  align-items: flex-start;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   max-width: none;
   margin: 0;
@@ -1296,8 +1297,5 @@ html:not(.menos-movimento) .mm-figueira-fundo[data-etapa="5"] .mm-figueira-arte 
   object-fit: contain;
 }
 .console-hud-gear-only > .mm-avatar-hud:not([hidden]) {
-  position: absolute;
-  top: max(8px, env(safe-area-inset-top));
-  left: max(8px, env(safe-area-inset-left));
   pointer-events: auto;
 }

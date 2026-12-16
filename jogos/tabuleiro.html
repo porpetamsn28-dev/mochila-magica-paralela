@@ -64,6 +64,7 @@
     import { connectConsole } from "../lib/mm-console.js";
     import { concluirAtividade } from "../lib/mm-progresso.js";
 
+    import { falarJessica } from "../lib/mm-jessica.js";
     import { abrirAvatarNaPrimeiraEntrada, lerAvatar } from "../lib/mm-avatar.js";
     import { posicionar, camera, percorrer } from "../lib/mm-saltos.js";
 
@@ -104,10 +105,7 @@
     function tocar(tipo) {
       if (consoleControls.effectsEnabled()) MMExperiencia.tone(tipo);
     }
-    function falar(texto) {
-      if (!consoleControls.autoRead()) return;
-      MMExperiencia.speak(texto, { respectReducedMotion: false }).catch(() => {});
-    }
+    const falar = momento => falarJessica(momento, consoleControls.autoRead);
 
     function montarAvatar() {
       const perfil = lerAvatar();
@@ -153,13 +151,13 @@
       if (c.tema === "sol") {
         $("msg").textContent = "Casa Sol: um brilho extra no caminho!";
         tocar("ok");
-        falar("Casa Sol. Um brilho extra no caminho!");
+        falar("casaSol");
       } else if (c.tema === "vento") {
         $("msg").textContent = "Casa Vento: o ar leve empurra com carinho.";
-        falar("Casa Vento. O ar leve empurra com carinho.");
+        falar("casaVento");
       } else if (c.tema === "folha") {
         $("msg").textContent = "Casa Folha: respire e observe a trilha.";
-        falar("Casa Folha. Respire e observe a trilha.");
+        falar("casaFolha");
       } else {
         $("msg").textContent = "Continue com calma.";
       }
@@ -174,7 +172,7 @@
       $("telaJogo").hidden = true;
       $("telaFim").hidden = false;
       tocar("win");
-      falar("Você chegou ao baú!");
+      falar("bau");
       concluirAtividade(`tabuleiro:${ano}`, 2);
     }
 
