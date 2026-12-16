@@ -5,6 +5,10 @@ body.mm-console{isolation:isolate;background:#265976;color:white}
 body.mm-console::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;transform:none;animation:none;filter:none;background:linear-gradient(#0e45652e,transparent 34%,transparent 60%,#1a121948),url("./assets/ord-build-004/imagens/cenario-palavra-secreta.png") center/cover no-repeat}
 body.mm-console.inicio-arvore{background:linear-gradient(#4284ab,#458580 52%,#234c48)}
 body.mm-console.inicio-arvore::before{background:var(--paisagem) center/cover no-repeat;opacity:.31}
+html[data-arvore="1"] body.mm-console.inicio-arvore::before{
+  background:url("./assets/ord-build-004/imagens/cenario-lobby-clareira.png") center/cover no-repeat;
+  opacity:.54;
+}
 body.mm-console:not(.inicio-arvore)::before{background-image:linear-gradient(#0b424d85,#062e3d47 50%,#042c3280),url("./assets/ord-build-004/imagens/cenario-palavra-secreta.png")}
 @media(orientation:portrait){
  body.mm-console:not(.inicio-arvore)::before{background-image:linear-gradient(#1038508c,#082c353b 52%,#0725316b),url("./assets/madia-hd/cenario-palavra-9x16.png")}
@@ -165,11 +169,20 @@ body.console-game .wrap :is(.top,.console-game-board,.card,.ps-partida,#cena){ba
 .escolhas-hd .tile .visually-hidden,.escolhas-hd .hero .visually-hidden{position:absolute!important}
 @media(max-width:440px){.mm-console .escolhas-hd .grid .tile h2{font-size:1rem}}
 
-/* O elenco é independente do retrato da criança. */
-.mundo-espaco{position:relative;min-height:104px}
-.conhecer-elenco{position:absolute;inset:0;display:flex;align-items:center;flex-direction:column;justify-content:center;text-decoration:none}
-.conhecer-elenco img{height:calc(100% - 32px);width:auto;max-height:400px;filter:var(--sombra)}
-.conhecer-elenco span,.atalhos-extra a{padding:7px 16px;border-radius:28px;font:600 16px Fredoka,sans-serif}
+/* O morrinho dá lugar ao cenário de crescimento depois da primeira atividade. */
+.mundo-espaco{display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;min-height:104px;padding-block:6px}
+.mundo-semente{
+  display:none;
+  grid-row:1;
+  width:min(88%,440px);
+  height:clamp(65px,32dvh,290px);
+  object-fit:contain;
+  pointer-events:none;
+}
+html[data-arvore="1"] .mundo-semente{display:block}
+.conhecer-elenco{grid-row:2;justify-self:end;display:grid;place-items:center;min-height:44px;text-decoration:none}
+.conhecer-elenco,.atalhos-extra a{padding:7px 16px;border-radius:28px;font:600 16px Fredoka,sans-serif}
+@media(max-width:550px){.conhecer-elenco{justify-self:center}}
 .atalhos-extra{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .mm-console .personagens,.mm-console .mm-pecas-page{margin:auto;max-width:850px;text-align:center;color:white}
 .personagens .back,.mm-pecas-page .back,.mm-mp-page .back{align-self:flex-start;width:fit-content}

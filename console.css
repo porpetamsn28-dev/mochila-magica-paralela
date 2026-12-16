@@ -1276,3 +1276,28 @@ html:not(.menos-movimento) .mm-figueira-fundo[data-etapa="5"] .mm-figueira-arte 
     display: none;
   }
 }
+
+/* Retrato do perfil nos cabeçalhos de módulos e jogos. */
+.mm-avatar-hud:not([hidden]) {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+  background: #103959;
+}
+.mm-avatar-hud img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.console-hud-gear-only > .mm-avatar-hud:not([hidden]) {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  pointer-events: auto;
+}

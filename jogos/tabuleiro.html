@@ -30,7 +30,7 @@
             <polyline id="caminho" fill="none" stroke="#ffe4a4" stroke-linecap="round" stroke-width="1.4" stroke-dasharray=".8 3"/>
           </svg>
           <ol class="tb-trilha" id="trilha"></ol>
-          <div class="tb-peca-viva" id="pecaViva" aria-hidden="true">
+          <div class="tb-peca-viva" id="pecaViva">
             <img id="pecaImg" alt="">
           </div>
         </div>
@@ -39,10 +39,6 @@
         <button id="zoom" type="button" class="console-control" aria-pressed="false">Ampliar</button>
         <p class="tb-status" id="status" role="status">Sua vez</p>
       </div>
-      <details id="telaEscolha">
-        <summary class="console-control" id="escolha">Trocar peça</summary>
-        <div class="tb-pecas" id="pecas" role="group" aria-label="Peças"></div>
-      </details>
       <a class="console-control" id="editor" target="_parent" href="../index.html#/avatar?voltar=tabuleiro">Criar avatar</a>
       <div class="tb-acoes">
         <button class="go tb-dado" id="rolar" type="button" aria-label="Rolar o dado">
@@ -68,18 +64,14 @@
     import { connectConsole } from "../lib/mm-console.js";
     import { concluirAtividade } from "../lib/mm-progresso.js";
 
-    import { lerCriacao, protagonista } from "../lib/mm-avatar.js";
+    import { abrirAvatarNaPrimeiraEntrada, lerAvatar } from "../lib/mm-avatar.js";
     import { posicionar, camera, percorrer } from "../lib/mm-saltos.js";
 
     const pontos=[[16,88],[46,84],[78,88],[85,65],[57,62],[23,65],[14,42],[45,40],[77,43],[67,19]]
       .map(([x,y])=>({x:x/100,y:y/100}));
     const IMG = "../assets/ord-build-004/imagens/";
-    const animais = [
-      { id: "coelho", nome: "Coelho", src: `${IMG}peca-coelho.png` },
-      { id: "sapo", nome: "Sapo", src: `${IMG}peca-sapo.png` },
-      { id: "panda", nome: "Panda", src: `${IMG}peca-panda.png` },
-      { id: "tigre", nome: "Tigre", src: `${IMG}peca-tigre.png` },
-    ];
+    abrirAvatarNaPrimeiraEntrada("#/jogo/tabuleiro");
+
     const CASAS = [
       { tipo: "inicio", nome: "Início" },
       { tipo: "caminho", nome: "Trilha" },
@@ -100,7 +92,7 @@
     $("voltar").href = back;
     $("voltarFim").href = back;
 
-    let peca, ampliado=false;
+    let ampliado=false;
     let pos = 0;
     let podeRolar = false;
     const consoleControls = connectConsole({
@@ -117,34 +109,13 @@
       MMExperiencia.speak(texto, { respectReducedMotion: false }).catch(() => {});
     }
 
-    function montarPecas() {
-      const personalizado=lerCriacao();
-      const pessoa=personalizado || protagonista();
-      const principal={...pessoa,src:new URL(pessoa.src,new URL("../",location.href)).href};
-      const box = $("pecas");
-      box.replaceChildren();
-      $("editor").textContent=personalizado?"Editar avatar":"Criar avatar";
-      function escolher(item) {
-        peca=item;
-        $("pecaImg").src=item.src;
-        $("escolha").textContent=item.nome+" · Trocar peça";
-        for(const b of box.children)b.setAttribute("aria-pressed",String(b.dataset.id===item.id));
-        $("telaEscolha").open=false;
-      }
-      for(const item of [principal,...animais]){
-        const b=document.createElement("button");
-        b.type="button";
-        b.className="tb-peca-btn";
-        b.dataset.id=item.id;
-        const img=document.createElement("img");
-        img.src=item.src;
-        img.alt="";
-        b.append(img,item.nome);
-        b.onclick=()=>escolher(item);
-        box.append(b);
-      }
-      escolher(principal);
+    function montarAvatar() {
+      const perfil = lerAvatar();
+      $("pecaImg").src = perfil.src;
+      $("pecaImg").alt = perfil.nome;
+      $("editor").textContent = perfil.personalizado ? "Editar avatar" : "Criar avatar";
     }
+
 
     function montarTrilha() {
       const ol = $("trilha");
@@ -212,8 +183,7 @@
       podeRolar = false;
       $("rolar").disabled = true;
       $("msg").textContent = "";
-      $("telaEscolha").open=false;
-      $("telaEscolha").hidden=$("editor").hidden=true;
+      $("editor").hidden=true;
       $("zoom").disabled=true;
       const loop = $("dadoLoop");
       if (!consoleControls?.isReduced() && loop.dataset.src) {
@@ -240,7 +210,7 @@
     function iniciar() {
       pos=0;
       ampliado=false;
-      $("telaEscolha").hidden=$("editor").hidden=false;
+      $("editor").hidden=false;
       $("telaFim").hidden=true;
       $("telaJogo").hidden=false;
       montarTrilha();
@@ -256,9 +226,9 @@
     $("rolar").onclick=rolar;
     $("deNovo").onclick=iniciar;
     window.addEventListener("message",e=>{
-      if(e.origin===location.origin && e.source===parent && e.data?.tipo==="palavra:mostrar" && pos===0 && podeRolar) montarPecas();
+      if(e.origin===location.origin && e.source===parent && e.data?.tipo==="palavra:mostrar" && pos===0 && podeRolar) montarAvatar();
     });
-    montarPecas();
+    montarAvatar();
     iniciar();
   </script>
 </body>

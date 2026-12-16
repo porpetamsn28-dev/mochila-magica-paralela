@@ -1,7 +1,7 @@
 // Reaproveitado de beca4c55. O perfil fica no aparelho, fora do estado da partida.
 import { avatarPorId } from "../../lib/mm-avatar.js";
 import { avatarHumano } from "../../lib/mm-avatar-humano.js";
-import { charadasDoAno, charadasLegadasDoAno } from "./trilha-charadas.js";
+import { charadasDoAno, charadasLegadasDoAno, charadasV2DoAno } from "./trilha-charadas.js";
 
 export const AVATARES = {
   coelho: { nome: "Coelho", simbolo: "🐰" },
@@ -26,13 +26,14 @@ export const PRESENTES = {
   pegadas: ["Pegadas douradas", "Mostre um dedo ou diga «um passo».", "Avance uma casa."],
   atalho: ["Atalho da floresta", "Conte dois objetos que você vê.", "Avance duas casas."],
   roda: ["Roleta amiga", "Diga ou aponte quem está jogando com você.", "Gire mais uma vez."],
-  escudo: ["Escudo do bichinho", "Descreva seu personagem em uma palavra ou aponte para ele.", "Proteção contra a próxima Lesma ou Soneca."],
+  escudo: ["Escudo da trilha", "Descreva seu avatar em uma palavra ou aponte para ele.", "Proteção contra a próxima Lesma ou Soneca."],
   lupa: ["Lupa de pistas", "Escolha uma cor que aparece no tabuleiro.", "Elimine uma resposta incorreta em uma pergunta."],
   estrela: ["Estrela brilhante", "Diga ou mostre uma descoberta de hoje.", "Ganhe uma estrela na sua coleção."]
 };
 
 export const CHEGADA = 39;
 const PRIMEIRA_CASA_FINAL = 35;
+const RECUO_RECUPERACAO = 1;
 
 export function embaralhar(itens, sortear = Math.random) {
   const copia = [...itens];
@@ -97,12 +98,14 @@ function perguntar(partida, banco, saida = false) {
 
 export function buscarCharada(ano, id) {
   if (typeof id !== "string") return null;
-  const banco = id.startsWith("charada-v2-") ? charadasDoAno(ano) : charadasLegadasDoAno(ano);
-  return banco.find(q => q.id === id) || null;
+  let bancoDoAno = charadasDoAno;
+  if (id.startsWith("charada-v2-")) bancoDoAno = charadasV2DoAno;
+  else if (id.startsWith("charada-")) bancoDoAno = charadasLegadasDoAno;
+  return bancoDoAno(ano).find(q => q.id === id) || null;
 }
 
 export function iniciarCharada(partida, pendencia = {}) {
-  if (!partida.baralhoCharadas) {
+  if (!partida.baralhoCharadas || (pendencia.recuperacao && partida.cursorCharadas >= partida.baralhoCharadas.length)) {
     partida.baralhoCharadas = embaralhar(charadasDoAno(partida.ano).map(q => q.id));
     partida.cursorCharadas = 0;
   }
@@ -110,7 +113,7 @@ export function iniciarCharada(partida, pendencia = {}) {
   const q = buscarCharada(partida.ano, id);
   if (!q) {
     partida.pendencia = null;
-    if (pendencia.liberaSaida) {
+    if (pendencia.liberaSaida && !pendencia.recuperacao) {
       jogadorDaVez(partida).saiu = true;
       partida.etapa = "girar";
       partida.mensagem = "As perguntas acabaram. Gire a roleta para começar!";
@@ -123,7 +126,7 @@ export function iniciarCharada(partida, pendencia = {}) {
   partida.etapa = "charada";
   partida.pendencia = pendencia;
   partida.charada = { id, ordem: embaralhar([0, 1, 2]) };
-  partida.mensagem = "Desafio";
+  partida.mensagem = pendencia.recuperacao ? "Charada de recuperação" : "Desafio";
 }
 
 export function responderCharada(partida, alternativa) {
@@ -141,7 +144,15 @@ export function continuarCharada(partida) {
   if (partida.etapa !== "resultado-charada") return;
   const acertou = partida.resultadoCharada.acertou;
   partida.resultadoCharada = null;
-  if (acertou && partida.pendencia?.premio) {
+  if (partida.pendencia?.recuperacao && !acertou) {
+    const jogador = jogadorDaVez(partida);
+    const anterior = jogador.casa;
+    jogador.casa = Math.max(0, anterior - RECUO_RECUPERACAO);
+    partida.pendencia = null;
+    encerrarVez(partida, jogador.casa < anterior
+      ? "Você voltou para a casa " + (jogador.casa + 1) + "."
+      : "Continue a aventura!");
+  } else if (acertou && partida.pendencia?.premio) {
     partida.etapa = "presente";
     concluirMissao(partida, true);
   } else if (acertou && partida.pendencia?.liberaSaida) {
@@ -150,8 +161,9 @@ export function continuarCharada(partida) {
     partida.etapa = "girar";
     partida.mensagem = "Gire a roleta para sair.";
   } else {
+    const venceu = partida.pendencia?.recuperacao ? "Desafio vencido! Você manteve sua posição." : "Desafio vencido!";
     partida.pendencia = null;
-    encerrarVez(partida, acertou ? "Desafio vencido!" : "Continue a aventura!");
+    encerrarVez(partida, acertou ? venceu : "Continue a aventura!");
   }
 }
 
@@ -246,10 +258,11 @@ export function responder(partida, banco, alternativa) {
   const pergunta = banco.get(id);
   partida.pergunta = null;
   if (alternativa !== pergunta.correta) {
-    partida.pendencia = {};
-    partida.resultadoCharada = { acertou: false };
-    partida.etapa = "resultado-charada";
-    partida.mensagem = `Não foi dessa vez! A resposta correta é ${pergunta.opcoes[pergunta.correta]}.`;
+    iniciarCharada(partida, {
+      recuperacao: true,
+      liberaSaida: saida,
+      respostaAnterior: pergunta.opcoes[pergunta.correta],
+    });
   } else if (saida) {
     jogador.saiu = true;
     partida.etapa = "girar";

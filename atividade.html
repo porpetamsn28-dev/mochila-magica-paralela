@@ -18,7 +18,7 @@
     .mm-activity iframe:not([data-ready]) { visibility: hidden; }
     .activity-error { margin: 1.4rem; }
     @media(max-width: 768px) { .activity-hud [data-console-controls] { flex-basis: 100%; justify-content: flex-start; } }
-    .mm-activity .activity-hud {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;padding:8px 10px;background:#0d375e52;border:none;box-shadow:none;z-index:5}
+    .mm-activity .activity-hud {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:7px;padding:8px 10px;background:#0d375e52;border:none;box-shadow:none;z-index:5}
     .mm-activity #back,.mm-activity #ouvirTitulo{min-height:44px;min-width:44px;display:grid;place-items:center;padding:5px 9px}
     .mm-activity .activity-hud .console-stars{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
     .mm-activity .activity-title{font-size:clamp(1rem,2.1vw,1.45rem);line-height:1.08;text-align:center}
@@ -34,6 +34,7 @@
     <span class="console-stars" data-console-score role="img" aria-label="Estrelas acumuladas: 0">
       <span aria-hidden="true">★</span> <span data-console-score-value aria-hidden="true">0</span>
     </span>
+    <a class="mm-avatar-hud" data-avatar-hud aria-label="Editar meu avatar" target="_top" hidden><img alt="Meu avatar" width="44" height="44"></a>
     <details class="console-gear">
       <summary class="console-gear-btn" aria-label="Ajustes sensoriais"><img class="console-gear-icon" width="30" height="30" src="./assets/ord-build-004/imagens/icone-engrenagem-hud.png" alt=""></summary>
       <div class="console-controls" data-console-controls></div>
@@ -41,11 +42,15 @@
   </header>
   <iframe id="frame" title="Atividade"></iframe>
   <script type="module">
+    import { abrirAvatarNaPrimeiraEntrada, conectarRetratoAvatar } from "./lib/mm-avatar.js";
     import { connectConsole, connectConsoleStars } from "./lib/mm-console.js";
     import { concluirAtividade } from "./lib/mm-progresso.js";
     import { acompanharCenario } from "./lib/mm-conhecimento.js";
     acompanharCenario();
     import { catalogo } from "./catalogo.js";
+    const retorno = () => location.pathname + location.search;
+    abrirAvatarNaPrimeiraEntrada(retorno());
+    conectarRetratoAvatar(document.querySelector("[data-avatar-hud]"), retorno);
     const q = new URLSearchParams(location.search);
     const src = q.get("src") || "";
     const back = q.get("back") || "";
