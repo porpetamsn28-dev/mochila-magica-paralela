@@ -4,6 +4,7 @@ export const ANOS = [
   {
     id: 1,
     titulo: "Primeiras Descobertas",
+    emoji: "🐣",
     ano: "1º ano",
     frase: "Letras, números e um mundo para explorar.",
     cor: "var(--ano-1)",
@@ -13,6 +14,7 @@ export const ANOS = [
   {
     id: 2,
     titulo: "Novos Caminhos",
+    emoji: "🐢",
     ano: "2º ano",
     frase: "Leitura, contas e o mundo à nossa volta.",
     cor: "var(--ano-2)",
@@ -22,6 +24,7 @@ export const ANOS = [
   {
     id: 3,
     titulo: "Grandes Aventuras",
+    emoji: "🦊",
     ano: "3º ano",
     frase: "Conto, sílabas, divisão, sólidos, Terra e céu, cidade e campo e plantas em inglês.",
     cor: "var(--ano-3)",
@@ -31,6 +34,7 @@ export const ANOS = [
   {
     id: 4,
     titulo: "Mentes Curiosas",
+    emoji: "🦉",
     ano: "4º ano",
     frase: "Textos, frações e o nosso país.",
     cor: "var(--ano-4)",
@@ -40,6 +44,7 @@ export const ANOS = [
   {
     id: 5,
     titulo: "Voo Alto",
+    emoji: "🚀",
     ano: "5º ano",
     frase: "Revisão geral, com calma, a caminho do 6º ano.",
     cor: "var(--ano-5)",

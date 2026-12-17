@@ -20,23 +20,12 @@ import { criarRotaJogo, rotaPalavra, rotaTabuleiro, TABULEIRO_HREF } from "./lib
 import {
   acompanharAvatar,
   avatarPorId,
-  catalogoAvatar, opcoesDeEquipe, conectarRetratoAvatar, linkAvatar,
+  catalogoAvatar, conectarRetratoAvatar, linkAvatar,
   escolherAvatar,
   lerAvatar,
   lerCriacao,
 } from "./lib/mm-avatar.js";
 import { telaArmario, montarArmario } from "./lib/mm-armario.js";
-import {
-  avancarTurno,
-  criarSessao,
-  limparSessao,
-  lerSessao,
-  markupPlacar,
-  nomeSeguro,
-  placar,
-  somarPontos,
-  sugerirElenco,
-} from "./lib/mm-multiplayer.js";
 import { totalDoAno, porMateria, porHabilidade, habilidadesPalavra, abrirDoCatalogo } from "./catalogo.js";
 
 const ICON = (name) => `./assets/icones/${name}`;
@@ -57,7 +46,6 @@ let playToken = 0;
 acompanharCenario();
 let midiaClareira;
 let disposeAvatarUi = () => {};
-let disposeMultiplayerUi = () => {};
 
 function textoAvatar(perfil) {
   return perfil.personalizado ? "Meu avatar" : "Criar avatar";
@@ -84,15 +72,6 @@ window.MMAvatar = Object.freeze({
   get lista() { return catalogoAvatar(); },
   acompanhar: acompanharAvatar,
 });
-window.MMMultiplayer = Object.freeze({
-  ler: lerSessao,
-  criar: criarSessao,
-  avancar: avancarTurno,
-  limpar: limparSessao,
-  placar,
-  somarPontos,
-});
-
 const consoleControls = connectConsole({
   onSoundChange(voiceEnabled) {
     if (!voiceEnabled) {
@@ -325,7 +304,6 @@ function setNav(page) {
     audios: "inicio",
     atividade: "anos",
     avatar: "inicio",
-    multiplayer: "jogos",
   };
   const current = map[page] || page;
   for (const a of document.querySelectorAll(".nav a")) {
@@ -430,9 +408,10 @@ function renderAnoCarousel() {
   return ANOS.map(
     (a) => `
     <article class="mm-ano-card mm-glass" data-ano-card>
-      <a class="mm-ano-hit" href="#/ano/${a.id}" aria-label="Abrir ${a.ano}">
+      <a class="mm-ano-hit" href="#/ano/${a.id}">
         ${arteClareira(a.id)}
-        <h3 class="mm-ano-titulo">${a.ano}</h3>
+        <h3 class="mm-ano-titulo">${a.titulo} ${a.emoji}</h3>
+        <small>${a.ano}</small>
       </a>
       <details class="mm-ano-mais">
         <summary class="mm-ano-plus" aria-label="Detalhes do ${a.ano}">+</summary>
@@ -472,20 +451,20 @@ function renderInicio() {
       <aside id="fala-madia" hidden>
         ${figura("madia")}
         <div><b>Mádia</b><button type="button" aria-label="Fechar ajuda">×</button>
-          <details><summary>Ler dica</summary><p>Abra Jogos e escolha Palavra Secreta. Ouça a dica e tente uma letra ou a palavra inteira.</p></details>
+          <details><summary>Ler dica</summary><p>Abra Mundo dos Jogos e escolha Palavra Secreta. Ouça a dica e tente uma letra ou a palavra inteira.</p></details>
         </div>
       </aside>
     </div>
-    <nav class="mundo-rodape" aria-label="Como você quer explorar?">
+    <nav class="mundo-rodape" aria-labelledby="inicio-explorar">
       <a class="inicio-avatar" href="#/avatar" data-avatar-chip aria-label="${textoAvatar(perfil)}. Avatar atual: ${perfil.nome}">
         <img data-avatar-chip-img src="${perfil.src}" alt="">
         <span>Avatar</span>
         <small>${lerCriacao() ? "Personalizar seu avatar" : "Crie seu avatar para continuar"}</small>
       </a>
-      <a href="#/anos" aria-label="Aprender por ano">${arteClareira("anos")}<span>Anos</span></a>
-      <a href="#/habilidades" aria-label="Desenvolver habilidades">${arteClareira("habilidades")}<span>Habilidades</span></a>
-      <a href="#/jogos">${arteClareira("jogos")}<span>Jogos</span></a>
-      <a href="#/multiplayer" aria-label="Jogar com amigos"><img src="./assets/ord-build-004/imagens/exploradora.png" alt=""><span>Amigos</span></a>
+      <h2 class="section-title" id="inicio-explorar">Como você quer explorar?</h2>
+      <a href="#/anos">${arteClareira("anos")}<span>A Jornada</span><small>do 1º ao 5º ano</small></a>
+      <a href="#/habilidades">${arteClareira("habilidades")}<span>Super Habilidades</span><small>habilidades para a vida</small></a>
+      <a href="#/jogos">${arteClareira("jogos")}<span>Mundo dos Jogos</span><small>jogos e desafios</small></a>
     </nav>
     <section class="mundo-anos" aria-label="Escolha o seu ano">
       <div class="mm-ano-carousel" data-ano-carousel tabindex="0" aria-label="Anos escolares, deslize para o lado">
@@ -526,8 +505,8 @@ function renderAnos() {
       style: `--catalog-accent:${a.cor}`,
       body: `
       ${iconRgba(iconAno(a.id))}
+      <h2>${a.titulo} ${a.emoji} ${speakBtn(`sistema.anos.${a.id}.titulo`)}</h2>
       <span class="chip">${a.ano} ${speakBtn(`sistema.anos.${a.id}.ano`)}</span>
-      <h2>${a.titulo} ${speakBtn(`sistema.anos.${a.id}.titulo`)}</h2>
       <p class="visually-hidden">${a.frase} ${speakBtn(`sistema.anos.${a.id}.frase`)}</p>
       <span class="visually-hidden">${seloAtividades(totalDoAno(a.id))}</span>
       <span class="visually-hidden">Abrir →</span>`,
@@ -629,15 +608,6 @@ function renderJogos() {
       ${iconRgba("./assets/ord-mm-017/v01/icones-jogos/trilha-do-tesouro.png")}
       <h2>Trilha do Tesouro</h2>
     </article>
-    <article class="jogo-card" role="button" tabindex="0" data-go="#/multiplayer">
-      ${iconRgba("./assets/ord-build-004/imagens/exploradora.png")}
-      <div>
-        <span class="chip">juntos</span>
-        <h2>Turno compartilhado</h2>
-        <p>2 a 4 amigos, cada um com um personagem diferente.</p>
-        <p class="cta" style="margin-top:8px;font-weight:800">Abrir →</p>
-      </div>
-    </article>
     <article class="jogo-card" role="button" tabindex="0" data-href="${tabuleiroUrl()}">
       ${iconRgba("./assets/ord-build-004/imagens/dado-dourado.png")}
       <div>
@@ -652,56 +622,6 @@ function renderJogos() {
         `<img src="./assets/ord-ps-007/v01/imagens/${id}.webp" alt="" loading="lazy" />`).join("")}
     </div>
     <p class="meta">Mais jogos a caminho.</p>
-  </section>`;
-}
-
-function opcoesAvatar(selecionado) {
-  return opcoesDeEquipe().filter(a => !a.personalizado).map(
-    (a) => `<option value="${a.id}" ${a.id === selecionado ? "selected" : ""}>${a.nome}</option>`
-  ).join("");
-}
-
-function camposAmigos(jogadores) {
-  return jogadores.map((j, i) => `
-    <div class="mm-par">
-      <img width="96" height="144" src="${avatarPorId(j.avatarId).src}" alt="" />
-      <label>${i === 0 ? "Você" : `Amigo ${i}`}
-        <input name="nome-${i}" type="text" maxlength="24" value="${nomeSeguro(j.nome)}" />
-      </label>
-      ${i === 0
-        ? '<input type="hidden" name="avatar-0" value="meu-avatar" />'
-        : `<label><span class="visually-hidden">Avatar do amigo ${i}</span>
-            <select name="avatar-${i}" data-personagem>${opcoesAvatar(j.avatarId)}</select>
-          </label>`}
-    </div>`).join("");
-}
-
-function renderMultiplayer() {
-  const sessao = lerSessao();
-  const sugestao = sessao?.jogadores || sugerirElenco(2);
-  return `
-  <section class="page console-catalog mm-mp-page">
-    <a class="back" href="#/jogos">← Jogos</a>
-    <div class="mm-mp-hero">
-      <h1>Jogar com amigos</h1>
-      <p>No mesmo aparelho, cada um escolhe um personagem diferente.</p>
-    </div>
-    <div data-mp-placar>${markupPlacar(sessao)}</div>
-    <form class="mm-mp-setup" data-mp-form>
-      <label>Quantos amigos?
-        <select name="quantidade" data-mp-qtd>
-          ${[2,3,4].map(n => `<option value="${n}" ${sugestao.length === n ? "selected" : ""}>${n}</option>`).join("")}
-        </select>
-      </label>
-      <div data-mp-elenco>${camposAmigos(sugestao)}</div>
-      <div class="mm-mp-acoes">
-        <button type="submit" class="btn-primary" data-mp-iniciar>Começar partida</button>
-        <a href="#/trilha" class="console-primary" data-mp-trilha hidden>Trilha do Tesouro →</a>
-        <button type="button" class="btn-ghost" data-mp-proximo ${sessao ? "" : "disabled"}>Próximo turno</button>
-        <button type="button" class="btn-ghost" data-mp-ponto ${sessao ? "" : "disabled"}>+1 ponto no turno</button>
-        <button type="button" class="btn-ghost" data-mp-limpar ${sessao ? "" : "disabled"}>Encerrar</button>
-      </div>
-    </form>
   </section>`;
 }
 
@@ -853,7 +773,7 @@ function renderAno(idStr) {
         ${iconRgba("./assets/ord-build-004/imagens/dado-dourado.png", "sm")}
         <span class="tag">jogo</span>
         <h3>Tabuleiro</h3>
-        <p>Peças, casas e o dado dourado para jogar em grupo.</p>
+        <p>Explore as casas do tabuleiro com o dado dourado.</p>
         <span class="foot">Jogar →</span>
       </article>
       <article class="card-mod mm-glass" role="button" tabindex="0" data-href="${solidoPlanoUrl(ano.id)}"
@@ -1035,107 +955,15 @@ function handleAction(a) {
   else if (a === "pais:repetir") showToast("Módulo liberado para repetir.");
 }
 
-function montarElencoForm(quantidade) {
-  const elenco = root.querySelector("[data-mp-elenco]");
-  if (!elenco) return;
-  const dados = new FormData(elenco.closest("form"));
-  const escolhidos = new Set([...dados.entries()]
-    .filter(([nome]) => nome.startsWith("avatar-"))
-    .map(([, id]) => id));
-  const livres = opcoesDeEquipe().filter(a => !escolhidos.has(a.id));
-  const jogadores = sugerirElenco(quantidade).map((j,i) => ({
-    nome: dados.get(`nome-${i}`) ?? j.nome,
-    avatarId: dados.get(`avatar-${i}`) || livres.shift().id,
-  }));
-  elenco.innerHTML = camposAmigos(jogadores);
-}
-
-function conectarMultiplayerUi() {
-  const form = root.querySelector("[data-mp-form]");
-  const placarEl = root.querySelector("[data-mp-placar]");
-  if (!form || !placarEl) return () => {};
-
-  const atualizarPlacar = () => {
-    const sessao = lerSessao();
-    placarEl.innerHTML = markupPlacar(sessao);
-    form.querySelector("[data-mp-iniciar]").textContent = sessao ? "Reiniciar partida" : "Começar partida";
-    form.querySelector("[data-mp-trilha]").hidden = !sessao;
-    for (const btn of form.querySelectorAll("[data-mp-proximo], [data-mp-ponto], [data-mp-limpar]")) {
-      btn.disabled = !sessao;
-    }
-  };
-
-  const onQtd = (e) => {
-    if (e.target?.matches?.("[data-mp-qtd]")) {
-      montarElencoForm(Number(e.target.value) || 2);
-    } else if (e.target.matches("[data-personagem]")) {
-      e.target.closest(".mm-par").querySelector("img").src = avatarPorId(e.target.value).src;
-    }
-  };
-
-  const onSubmit = (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const qtd = Number(data.get("quantidade")) || 2;
-    const jogadores = [];
-    for (let i = 0; i < qtd; i++) {
-      jogadores.push({
-        nome: String(data.get(`nome-${i}`) || `Amigo ${i + 1}`),
-        avatarId: String(data.get(`avatar-${i}`) || ""),
-      });
-    }
-    try {
-      criarSessao(jogadores);
-      showToast("Partida pronta. Vez do primeiro amigo!");
-      falarJessica("turno", consoleControls.autoRead);
-      atualizarPlacar();
-    } catch (err) {
-      showToast(err?.message || "Não deu para começar a partida.");
-    }
-  };
-
-  const onClick = (e) => {
-    if (e.target.closest("[data-mp-proximo]")) {
-      avancarTurno();
-      atualizarPlacar();
-      falarJessica("turno", consoleControls.autoRead);
-      return;
-    }
-    if (e.target.closest("[data-mp-ponto]")) {
-      const sessao = lerSessao();
-      const ativo = sessao?.jogadores?.[sessao.turnoIndex];
-      if (ativo) {
-        somarPontos(ativo.id, 1);
-        atualizarPlacar();
-      }
-      return;
-    }
-    if (e.target.closest("[data-mp-limpar]")) {
-      limparSessao();
-      atualizarPlacar();
-      showToast("Partida encerrada.");
-    }
-  };
-
-  form.addEventListener("change", onQtd);
-  form.addEventListener("submit", onSubmit);
-  form.addEventListener("click", onClick);
-  atualizarPlacar();
-  return () => {
-    form.removeEventListener("change", onQtd);
-    form.removeEventListener("submit", onSubmit);
-    form.removeEventListener("click", onClick);
-  };
-}
-
 function render() {
   let { page, param, query } = parseRoute();
+  if (["personagens", "pecas", "amigos", "multiplayer"].includes(page)) {
+    history.replaceState(null, "", "#/jogos");
+    ({ page, param, query } = parseRoute());
+  }
   // Preserva o destino original inclusive nos links diretos para um módulo.
   if (!lerCriacao() && page !== "avatar") {
     history.replaceState(null, "", linkAvatar(location.hash || "#/inicio"));
-    ({ page, param, query } = parseRoute());
-  } else if (page === "personagens" || page === "pecas") {
-    history.replaceState(null, "", "#/jogos");
     ({ page, param, query } = parseRoute());
   }
   atualizarRetrato?.();
@@ -1166,15 +994,13 @@ function render() {
   setNav(page);
   document.body.classList.toggle(
     "mm-console",
-    ["inicio", "anos", "ano", "habilidades", "habilidade", "jogos", "avatar", "multiplayer", "trilha"].includes(page),
+    ["inicio", "anos", "ano", "habilidades", "habilidade", "jogos", "avatar", "trilha"].includes(page),
   );
   document.body.classList.toggle("mm-lobby-media", page === "inicio");
   midiaClareira?.dispose();
   midiaClareira = undefined;
   disposeAvatarUi();
   disposeAvatarUi = () => {};
-  disposeMultiplayerUi();
-  disposeMultiplayerUi = () => {};
 
   const pages = {
     inicio: renderInicio,
@@ -1184,7 +1010,6 @@ function render() {
     jogos: renderJogos,
     trilha: telaTrilha,
     avatar: () => telaArmario({ obrigatorio: !lerCriacao() }),
-    multiplayer: renderMultiplayer,
     ano: () => renderAno(param),
     atividade: () => renderAtividade(param || "quiz"),
     limite: renderLimite,
@@ -1218,9 +1043,6 @@ function render() {
   }
   if (page === "trilha") montarTrilha(root,consoleControls,query);
   if (page === "avatar") disposeAvatarUi = montarArmario(root);
-  if (page === "multiplayer") {
-    disposeMultiplayerUi = conectarMultiplayerUi();
-  }
 }
 
 root.addEventListener("click", (e) => {
