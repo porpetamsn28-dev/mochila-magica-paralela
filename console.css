@@ -1299,3 +1299,5 @@ html:not(.menos-movimento) .mm-figueira-fundo[data-etapa="5"] .mm-figueira-arte 
 .console-hud-gear-only > .mm-avatar-hud:not([hidden]) {
   pointer-events: auto;
 }
+.mm-icone-1506 {display:inline-block; width:1.65em; height:1.65em; object-fit:contain; vertical-align:middle; margin-inline-end:.25em}
+.mm-icone-som-1506 {width:24px;height:24px;object-fit:contain;vertical-align:middle}

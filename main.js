@@ -29,6 +29,7 @@ import { telaArmario, montarArmario } from "./lib/mm-armario.js";
 import { totalDoAno, porMateria, porHabilidade, habilidadesPalavra, abrirDoCatalogo } from "./catalogo.js";
 
 const ICON = (name) => `./assets/icones/${name}`;
+const icone1506 = nome => `<img class="mm-icone-1506" src="./assets/ord-15-06/v1/icone-${nome}.png" alt="" aria-hidden="true">`;
 const ILLUST = (name) => `./assets/ilustracoes-b/${name}`;
 const AUDIO = (key) => `./assets/audios/${key}.mp3`;
 const iconAno = id => `./assets/ord-mm-015/v01/anos/0${id}-ano-${id}.png`;
@@ -451,7 +452,7 @@ function renderInicio() {
       <aside id="fala-madia" hidden>
         ${figura("madia")}
         <div><b>Mádia</b><button type="button" aria-label="Fechar ajuda">×</button>
-          <details><summary>Ler dica</summary><p>Abra Mundo dos Jogos e escolha Palavra Secreta. Ouça a dica e tente uma letra ou a palavra inteira.</p></details>
+          <details><summary>${icone1506("ajuda")}Ler dica</summary><p>Abra Mundo dos Jogos e escolha Palavra Secreta. Ouça a dica e tente uma letra ou a palavra inteira.</p></details>
         </div>
       </aside>
     </div>
@@ -515,9 +516,9 @@ function renderAnos() {
 
   return `
   <section class="page console-catalog escolhas-hd">
-    <a class="back" href="#/inicio">← Início</a>
+    <a class="back" href="#/inicio">${icone1506("inicio")} Início</a>
     <div class="hero">
-      <h1>Aprender por ano ${speakBtn("sistema.anos.titulo")}</h1>
+      <h1>${icone1506("anos")}Aprender por ano ${speakBtn("sistema.anos.titulo")}</h1>
       <p class="visually-hidden">Escolha seu ano e descubra o que tem na mochila. ${speakBtn("sistema.anos.sub")}</p>
       <p class="visually-hidden">Um adulto da casa pode mudar o ano quando quiser.</p>
     </div>
@@ -546,7 +547,7 @@ function renderHabilidades() {
   <section class="page console-catalog escolhas-hd">
     <a class="back" href="#/inicio">← Início</a>
     <div class="hero">
-      <h1>Desenvolver habilidades</h1>
+      <h1>${icone1506("habilidades")}Desenvolver habilidades</h1>
       <p class="visually-hidden">Brinque de pensar, um passo de cada vez.</p>
     </div>
     <div class="grid habilidades">${cards}</div>
@@ -601,7 +602,7 @@ function renderJogos() {
         <h2>Palavra Secreta ${speakBtn("ano.jogo.titulo")}</h2>
         <p>Indicado: 1º ao 5º ano</p>
         <p>Descubra a palavra secreta, letra por letra, com uma dica. ${speakBtn("ano.jogo.texto")}</p>
-        <p class="cta" style="margin-top:8px;font-weight:800">Jogar → ${speakBtn("ano.jogo.botao")}</p>
+        <p class="cta" style="margin-top:8px;font-weight:800">${icone1506("jogar")}Jogar → ${speakBtn("ano.jogo.botao")}</p>
       </div>
     </article>
     <article class="jogo-card" role="button" tabindex="0" data-go="#/trilha">
@@ -635,9 +636,9 @@ function estadoAudioKey(estado) {
 
 function estadoBadge(c) {
   if (!c.estadoLabel || c.estado === "aberto") return "";
-  const icon = c.estadoIcone
-    ? `<img class="estado-icon" src="${ILLUST(c.estadoIcone)}" alt="" />`
-    : "";
+  const estadoArte = c.estado === "hoje" ? "modulo-do-dia" : ["amanha", "logo"].includes(c.estado) ? "bloqueado" : c.estado === "concluido" ? "liberado" : null;
+  const icon = estadoArte ? icone1506(estadoArte) : c.estadoIcone
+    ? `<img class="estado-icon" src="${ILLUST(c.estadoIcone)}" alt="" />` : "";
   const audio = estadoAudioKey(c.estado);
   return `<span class="estado-badge estado-${c.estado}">${icon}${c.estadoLabel} ${speakBtn(audio)}</span>`;
 }
@@ -778,7 +779,7 @@ function renderAno(idStr) {
       </article>
       <article class="card-mod mm-glass" role="button" tabindex="0" data-href="${solidoPlanoUrl(ano.id)}"
         ${playData(["ano.secao.jogos"])}>
-        ${iconRgba(iconMateria("do-solido-ao-plano"), "sm")}
+        ${iconRgba("./assets/ord-15-06/v1/icone-geometria.png", "sm")}
         <span class="tag">módulo</span>
         <h3>Do sólido ao plano</h3>
         <p>Faces, pontas e arestas — como cada sólido se abre.</p>
@@ -879,7 +880,7 @@ function renderFimModulo() {
       <div class="stage-actions">
         <button type="button" class="btn-primary" data-go="#/limite" ${playData(["modulo.fim.proximo", "dia.fim.titulo", "dia.fim.apoio"])}>Continuar →</button>
         ${speakBtn("modulo.fim.proximo")}
-        <button type="button" class="btn-ghost" data-go="#/ano/3" ${playData(["modulo.fim.repetir"])}>Repetir</button>
+        <button type="button" class="btn-ghost" data-go="#/ano/3" ${playData(["modulo.fim.repetir"])}>${icone1506("repetir")}Repetir</button>
         ${speakBtn("modulo.fim.repetir")}
       </div>
     </div>
@@ -897,7 +898,7 @@ function renderPaisModulos() {
     <div class="grid atalhos">
       ${tile({
         action: "pais:liberar",
-        body: `${iconSq(ILLUST("b-pais-liberar.png"), "var(--mm-salvia)", "sm")}<h2>Liberar o próximo módulo</h2>`,
+        body: `${iconSq("./assets/ord-15-06/v1/icone-liberado.png", "var(--mm-salvia)", "sm")}<h2>Liberar o próximo módulo</h2>`,
       })}
       ${tile({
         action: "pais:segurar",
