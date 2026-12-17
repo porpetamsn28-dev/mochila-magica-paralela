@@ -186,3 +186,10 @@
 .tb-fim .tb-bau{width:clamp(140px,36vw,210px)}
 @media(max-height:700px){.tb-barra-cena{gap:1px;padding:3px 6px}.tb-body #editor,.tb-body #zoom{min-height:36px}.tb-madia{height:25%}}
 body.tb-body .console-game #telaFim{background:#28552e url("../assets/ord-15-06/trilha-v02/floresta.jpg") center/100% 100% no-repeat!important}
+/* Ajustes de leitura e enquadramento do Tabuleiro. */
+.tb-cenario{width:min(100%,calc(51.3158dvh - 46px),510px)}
+.tb-peca-viva{width:13%;height:15%;transform:translate(-50%,-95%)}
+.tb-madia{width:23%}
+.tb-fim{align-self:center}
+body.tb-body .console-game :is(#zoom,#editor){--vidro:#07594fee;color:#fff!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-weight:800;padding:6px 12px}
+body.tb-body .console-game :is(#voltar,#voltarFim){min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px}
