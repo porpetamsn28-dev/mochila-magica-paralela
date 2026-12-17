@@ -185,7 +185,6 @@ html[data-arvore="1"] .mundo-semente{display:block}
 @media(max-width:550px){.conhecer-elenco{justify-self:center}}
 .atalhos-extra{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .mm-console .personagens,.mm-console .mm-pecas-page{margin:auto;max-width:850px;text-align:center;color:white}
-.personagens .back,.mm-pecas-page .back,.mm-mp-page .back{align-self:flex-start;width:fit-content}
 .personagens h1,.personagens h2{margin:10px auto;font-family:Fredoka,sans-serif}
 .personagens h2{font-size:1.2rem}
 .personagens .elenco-hd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:600px;margin:auto}
@@ -303,9 +302,29 @@ html:not([data-arvore="1"]) .inicio-semente { display: none; }
 .mm-console #app-root .mundo-retomada #fala-madia { top: calc(100% + 8px); }
 .mm-console #app-root .mundo-retomada .mundo-rodape {
   grid-row: 3;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.mundo-retomada .mundo-rodape a { --vidro: rgba(10, 52, 54, .72); }
+.mundo-retomada .mundo-rodape a {
+  --vidro: rgba(10, 52, 54, .72);
+  padding-inline: 4px;
+  text-align: center;
+}
+.mundo-retomada .mundo-rodape .section-title {
+  grid-column: 1 / -1;
+  margin: .5rem 0 .2rem;
+}
+.mundo-retomada .mundo-rodape small,
+.mundo-retomada .mm-ano-hit small {
+  font-family: Nunito, system-ui, sans-serif;
+  font-size: .75rem;
+  line-height: 1.15;
+}
+.mundo-retomada .mm-ano-titulo {
+  margin: 0;
+  padding-inline: 6px;
+  text-align: center;
+}
+.mundo-retomada .mm-ano-hit small { margin-right: 20px; }
 .mundo-retomada .mundo-rodape .inicio-avatar {
   grid-column: 1 / -1;
   display: grid;

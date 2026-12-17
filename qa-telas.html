@@ -14,7 +14,7 @@ main.lote{zoom:.48}
 .lote section{width:375px;font-size:21px}
 nav{display:flex;flex-wrap:wrap;padding:8px 14px;gap:10px}
 </style>
-<nav><button>Celulares</button><button>Computador</button><button>Trilha</button><button>Áreas</button><button>Atividades 1 a 12</button><button>Atividades 13 a 24</button><button>Personagens e peças</button></nav>
+<nav><button>Celulares</button><button>Computador</button><button>Trilha</button><button>Áreas</button><button>Atividades 1 a 12</button><button>Atividades 13 a 24</button><button>Avatar</button></nav>
 <main></main>
 <script type="module">
 import {catalogo, abrirDoCatalogo} from "./catalogo.js";
@@ -25,8 +25,8 @@ function montar(grande){
   main.classList.toggle("lote",lote);
   const inicio=(grande-4)*12;
   const atividades=catalogo.slice(inicio,inicio+12).map(c=>[375,667,c.id,abrirDoCatalogo(c)]);
-  const areas=[[375,667,"Habilidades","habilidades"],[390,844,"Avatar","avatar"],[375,667,"Amigos","multiplayer"]];
-  for(const [w,h,titulo,rota] of grande===6?[[390,844,"Personagens","personagens"],[390,844,"Peças","pecas"],[375,667,"Meu avatar","avatar"]]:lote?atividades:grande===3?areas:grande===2?[[375,667,"Trilha do Tesouro","trilha"]]:grande?[[1440,900,"Início","inicio"]]:[[375,667,"Início","inicio"],[390,844,"3º ano","ano/3?mat=matematica"],[375,667,"Palavra Secreta","jogo/palavra-secreta?ano=3&materia=matematica"]]){
+  const areas=[[375,667,"Habilidades","habilidades"],[390,844,"Avatar","avatar"]];
+  for(const [w,h,titulo,rota] of grande===6?[[375,667,"Meu avatar","avatar"]]:lote?atividades:grande===3?areas:grande===2?[[375,667,"Trilha do Tesouro","trilha"]]:grande?[[1440,900,"Início","inicio"]]:[[375,667,"Início","inicio"],[390,844,"3º ano","ano/3?mat=matematica"],[375,667,"Palavra Secreta","jogo/palavra-secreta?ano=3&materia=matematica"]]){
     const section=document.createElement("section"),frame=document.createElement("iframe"),aviso=document.createElement("span");
     frame.width=w;frame.height=h;frame.title=titulo;frame.src=lote?rota:"./#/"+rota;
     const medir=()=>{
