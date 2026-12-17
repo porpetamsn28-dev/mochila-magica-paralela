@@ -84,3 +84,4 @@
 .tr-cena-v02 .tr-botoes button.console-control{background-image:url("./assets/ord-15-06/trilha-v02/resposta.png")!important;background-size:100% 100%!important}
 .tr-cena-v02 .tr-botoes .tr-girar-v02{background-image:url("./assets/ord-15-06/trilha-v02/girar.png")!important}
 .tr-roleta-v02 .tr-roda::after{border:0;top:-7%;width:28%;aspect-ratio:1;background:url("./assets/ord-15-06/trilha-v02/ponteiro.png") center/contain no-repeat}
+.tr-cena-v02 .tr-peca{width:8%;height:7%}
