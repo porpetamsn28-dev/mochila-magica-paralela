@@ -161,7 +161,7 @@
         falar("casaFolha");
       } else {
         $("msg").textContent = "Continue com calma.";
-        falar("incentivo");
+        falar(pos === 1 ? "casaDois" : "incentivo");
       }
       podeRolar = true;
       $("rolar").disabled = false;
