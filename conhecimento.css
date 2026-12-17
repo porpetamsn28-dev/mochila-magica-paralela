@@ -343,3 +343,12 @@ html:not([data-arvore="1"]) .inicio-semente { display: none; }
   .mundo-retomada .inicio-destaque { padding-inline: 12px; border-radius: 24px; }
   .inicio-jogo-destaque p { font-size: .9rem; }
 }
+/* Mantém as regiões do Início em linhas próprias em todas as etapas da árvore. */
+html .mm-console #app-root .mundo.mundo-retomada{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:start}
+html .mm-console #app-root .mundo.mundo-retomada > :is(.inicio-destaque,.inicio-paisagem,.mundo-rodape,.mundo-anos){grid-column:1 / -1;min-width:0}
+html .mm-console #app-root .mundo.mundo-retomada .inicio-destaque{grid-row:1;box-sizing:border-box}
+html .mm-console #app-root .mundo.mundo-retomada .inicio-paisagem{grid-row:2}
+html .mm-console #app-root .mundo.mundo-retomada .mundo-rodape{grid-row:3}
+html .mm-console #app-root .mundo.mundo-retomada .mundo-anos{grid-row:4}
+.mundo-retomada .inicio-jogo-destaque{width:min(100%,560px);min-width:0}
+.mundo-retomada .mundo-rodape a{min-width:0;overflow-wrap:anywhere}
