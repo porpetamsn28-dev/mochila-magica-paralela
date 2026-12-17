@@ -955,6 +955,9 @@ function handleAction(a) {
   else if (a === "pais:repetir") showToast("Módulo liberado para repetir.");
 }
 
+const ambienteJogos = ["./assets/ord-ps-002/v01/audio/trilha-ambiente-suave.mp3", "jogos-suave"];
+const ambientePalavra = ["./assets/audios/palavra-secreta-ambiente.mp3", "palavra-ambiente-v1"];
+
 function render() {
   let { page, param, query } = parseRoute();
   if (["personagens", "pecas", "amigos", "multiplayer"].includes(page)) {
@@ -968,6 +971,10 @@ function render() {
   }
   atualizarRetrato?.();
   document.body.classList.toggle("inicio-arvore",page==="inicio");
+  const ambiente = page === "jogo" && param === "palavra-secreta"
+    ? ambientePalavra
+    : (page === "jogos" || (page === "jogo" && param === "tabuleiro")) ? ambienteJogos : [];
+  consoleControls.setAmbience(...ambiente);
   document.body.classList.toggle("mm-armario", page === "avatar");
   if (page === "jogo" && (param === "palavra-secreta" || param === "tabuleiro")) {
     if (!rotaVisivel) {
