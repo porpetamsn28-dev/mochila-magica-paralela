@@ -61,6 +61,7 @@
   </div>
 
   <script type="module">
+    import { tocarEfeitoOrd020 } from "../lib/mm-audio-ord020.js";
     import { connectConsole } from "../lib/mm-console.js";
     import { concluirAtividade } from "../lib/mm-progresso.js";
 
@@ -199,7 +200,8 @@
       const destino = Math.min(pos + n, CASAS.length - 1);
       await percorrer({
         mapa:$("mapa"),peca:$("pecaViva"),caminho:pontos.slice(pos,destino+1),
-        zoom:1.85,ampliado,reduzir:consoleControls.isReduced
+        zoom:1.85,ampliado,reduzir:consoleControls.isReduced,
+        aoPasso:()=>tocarEfeitoOrd020("passo",consoleControls.effectsEnabled)
       });
       while(pos<destino) $("trilha").children[++pos].classList.add("tb-passou");
       $("zoom").disabled=false;

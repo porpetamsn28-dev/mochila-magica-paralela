@@ -956,7 +956,9 @@ function handleAction(a) {
 }
 
 const ambienteJogos = ["./assets/ord-ps-002/v01/audio/trilha-ambiente-suave.mp3", "jogos-suave"];
-const ambientePalavra = ["./assets/audios/palavra-secreta-ambiente.mp3", "palavra-ambiente-v1"];
+const audioOrd020 = "https://mochila-magica-previa.vercel.app/assets/ord-mm-020/v01/trilhas/";
+const ambientePalavra = [audioOrd020 + "palavra-secreta.ogg", "ord020-palavra"];
+const ambienteTrilha = [audioOrd020 + "trilha-do-tesouro.ogg", "ord020-trilha"];
 
 function render() {
   let { page, param, query } = parseRoute();
@@ -973,6 +975,7 @@ function render() {
   document.body.classList.toggle("inicio-arvore",page==="inicio");
   const ambiente = page === "jogo" && param === "palavra-secreta"
     ? ambientePalavra
+    : page === "trilha" ? ambienteTrilha
     : (page === "jogos" || (page === "jogo" && param === "tabuleiro")) ? ambienteJogos : [];
   consoleControls.setAmbience(...ambiente);
   document.body.classList.toggle("mm-armario", page === "avatar");
