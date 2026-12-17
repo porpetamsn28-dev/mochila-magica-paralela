@@ -24,6 +24,7 @@
     </header>
 
     <section class="tb-card tb-partida" id="telaJogo">
+      <div class="tb-cenario">
       <div class="tb-cena" id="cenaTabuleiro" aria-label="Tabuleiro com dez casas">
         <div id="mapa">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -35,7 +36,9 @@
           </div>
         </div>
       </div>
-      <div class="tb-acoes">
+      <img class="tb-madia" src="../assets/madia-hd/madia-dica.png" alt="">
+      <div class="tb-barra-cena">
+      <div class="tb-acoes tb-posicao">
         <button id="zoom" type="button" class="console-control" aria-pressed="false">Ampliar</button>
         <p class="tb-status" id="status" role="status">Sua vez</p>
       </div>
@@ -43,12 +46,13 @@
       <div class="tb-acoes">
         <button class="go tb-dado" id="rolar" type="button" aria-label="Rolar o dado">
           <img class="tb-dado-icone" src="../assets/ord-build-004/imagens/dado-dourado.png" alt="" width="36" height="36" />
-          <span id="dadoValor">Rolar</span>
+          <span id="dadoValor">Rolar o dado</span>
         </button>
         <video class="tb-dado-loop" id="dadoLoop" muted playsinline loop preload="none" hidden
           data-src="../assets/ord-build-004/videos/loop-dado-bau.mp4"></video>
       </div>
       <p class="tb-msg" id="msg" role="status"></p>
+      </div></div>
     </section>
 
     <section class="tb-card tb-fim" id="telaFim" hidden>
@@ -125,9 +129,9 @@
         li.className = `tb-casa tb-${c.tipo}${c.tema ? ` tb-${c.tema}` : ""}`;
         li.dataset.i = String(i);
         if (c.src) {
-          li.innerHTML = `<img src="${c.src}" alt="" width="72" height="72" /><span class="tb-casa-nome">${c.nome}</span>`;
+          li.innerHTML = `<img src="${c.src}" alt="" width="72" height="72" /><span class="tb-numero">${i+1}</span><span class="tb-casa-nome">${c.nome}</span>`;
         } else {
-          li.innerHTML = `<span class="tb-casa-dot" aria-hidden="true"></span><span class="tb-casa-nome">${c.nome}</span>`;
+          li.innerHTML = `<span class="tb-casa-dot" aria-hidden="true"></span><span class="tb-numero">${i+1}</span><span class="tb-casa-nome">${c.nome}</span>`;
         }
         li.setAttribute("aria-label",`Casa ${i+1} · ${c.nome}`);
         posicionar(li,pontos[i]);
@@ -164,6 +168,7 @@
         falar(pos === 1 ? "casaDois" : "incentivo");
       }
       podeRolar = true;
+      $("editor").hidden = false;
       $("rolar").disabled = false;
       mostrar();
     }
@@ -224,10 +229,16 @@
       mostrar();
       podeRolar=true;
       $("rolar").disabled=false;
-      $("dadoValor").textContent="Rolar";
+      $("dadoValor").textContent="Rolar o dado";
       $("msg").textContent="";
     }
 
+    $("editor").addEventListener("click", e => {
+      if (window.parent !== window && window.parent.location.origin === location.origin) {
+        e.preventDefault();
+        window.parent.location.hash = "#/avatar?voltar=tabuleiro";
+      }
+    });
     $("zoom").onclick=()=>{ampliado=!ampliado;mostrar()};
     $("rolar").onclick=rolar;
     $("deNovo").onclick=iniciar;
