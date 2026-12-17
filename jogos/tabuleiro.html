@@ -232,7 +232,7 @@
     $("rolar").onclick=rolar;
     $("deNovo").onclick=iniciar;
     window.addEventListener("message",e=>{
-      if(e.origin===location.origin && e.source===parent && e.data?.tipo==="palavra:mostrar" && pos===0 && podeRolar) montarAvatar();
+      if(e.origin===location.origin && e.source===parent && e.data?.tipo==="palavra:mostrar") montarAvatar();
     });
     montarAvatar();
     iniciar();
