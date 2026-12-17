@@ -175,6 +175,11 @@
       $("telaFim").hidden = false;
       tocar("win");
       falar("bau");
+      // A fanfarra pontua a vitória após o toque existente; a fala mantém prioridade.
+      setTimeout(()=>{
+        if (!$('telaFim').hidden && document.visibilityState === "visible" && !window.frameElement?.hidden)
+          tocarEfeitoOrd020("vitoria-bau",consoleControls.effectsEnabled,{volume:consoleControls.autoRead() ? 0.10 : 0.35});
+      },550);
       concluirAtividade(`tabuleiro:${ano}`, 2);
     }
 
