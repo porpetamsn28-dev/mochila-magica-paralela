@@ -54,3 +54,33 @@
   .mm-console .mm-ano-trilha .mm-jogos-modulares{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mm-ano-trilha .mm-jogos-modulares h3{min-height:1.15em}
 }
+/* Opção B: cenário e peças dinâmicas da Trilha. */
+.trilha-mm .tr-cena-v02{position:relative;max-width:560px;margin:auto;min-height:0;}
+.tr-cena-v02 .tr-placar{position:absolute;z-index:8;right:1%;top:1%;max-width:55%;justify-content:flex-end}
+.tr-cena-v02 .tr-placar span{font-size:.72rem;background:#16443d;color:#fff5d4}
+.tr-cena-v02 .tr-placar img{width:26px;height:30px}
+.tr-cena-v02 .tr-faixa{width:100%;aspect-ratio:390/844;background:#244e26}
+.tr-cena-v02 .tr-casa{width:13%;height:5.2%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.tr-cena-v02 .tr-casa img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.tr-cena-v02 .tr-casa b{position:relative;font:bold clamp(9px,3.6vw,22px) system-ui;color:#543016;text-shadow:0 1px #fff2c1}
+.tr-cena-v02 .tr-peca{width:11%;height:8%;transform:translate(-50%,-95%)}
+.tr-bau-v02{position:absolute;left:44%;top:10%;width:13%;height:8%;object-fit:contain}
+.tr-roleta-v02{position:absolute;left:4%;top:10%;z-index:6;pointer-events:none}
+.tr-roleta-v02 .tr-disco{width:clamp(90px,28vw,160px)}
+.tr-cena-v02 .tr-zoom{position:absolute;z-index:8;right:3%;top:8%;margin:0}
+.tr-madia-v02{position:absolute;z-index:6;left:0;bottom:0;width:28%;height:23%;object-fit:contain;object-position:bottom}
+.trilha-mm .tr-cena-v02 .tr-acoes{position:absolute;z-index:7;bottom:2%;right:2%;width:72%;margin:0;padding:10px;color:#123f38;background:#fff5d8eF;text-shadow:none;border:4px solid #9c5b28;border-radius:20px;box-sizing:border-box}
+.tr-cena-v02 .tr-acoes h2{font-size:clamp(.9rem,3.4vw,1.35rem)}
+.tr-cena-v02 .tr-acoes small{color:#6c3416}
+.tr-cena-v02 .tr-botoes button{min-height:44px}
+.tr-cena-v02 .tr-girar-v02{font-size:1.2rem;background:#008d76;color:white;min-width:70%}
+.tr-cena-v02 .tr-salvar{position:absolute;bottom:0;right:0;z-index:9;color:white}
+@media(max-width:440px){.tr-cena-v02 .tr-acoes h2{font-size:.9rem}.tr-cena-v02 .tr-placar img{width:20px;height:23px}.tr-cena-v02 .tr-placar span{font-size:.6rem}.tr-cena-v02 .tr-acoes{padding:5px}.tr-cena-v02 .tr-botoes button{padding:5px 7px;font-size:.75rem}}
+.trilha-mm .tr-cena-v02 .tr-acoes{--vidro:#fff5d8f2;color:#123f38!important}
+.tr-cena-v02 .tr-acoes h2,.tr-cena-v02 .tr-acoes p{color:#123f38!important;text-shadow:none!important}
+.tr-cena-v02 .tr-botoes button.console-control{--vidro:#075d83eF;color:white!important;text-shadow:0 1px 2px #07304e!important;border:2px solid #d6b36b}
+.tr-cena-v02 .tr-botoes .tr-girar-v02{--vidro:#008d76ef}
+.trilha-mm .tr-cena-v02 .tr-acoes{background-image:url("./assets/ord-15-06/trilha-v02/balao.png")!important;background-size:100% 100%!important}
+.tr-cena-v02 .tr-botoes button.console-control{background-image:url("./assets/ord-15-06/trilha-v02/resposta.png")!important;background-size:100% 100%!important}
+.tr-cena-v02 .tr-botoes .tr-girar-v02{background-image:url("./assets/ord-15-06/trilha-v02/girar.png")!important}
+.tr-roleta-v02 .tr-roda::after{border:0;top:-7%;width:28%;aspect-ratio:1;background:url("./assets/ord-15-06/trilha-v02/ponteiro.png") center/contain no-repeat}
