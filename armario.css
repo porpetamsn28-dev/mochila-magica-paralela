@@ -369,3 +369,25 @@ body.mm-armario .oficina {
 .mm-armario .oficina .provador > canvas { filter:drop-shadow(0 0 11px #ffefb696) drop-shadow(0 3px 3px #37220980) }
 .mm-armario .oficina .gaveta .cores [aria-pressed=true] { outline-color:#ffea98 }
 html.mm-contrast .mm-armario .oficina :is(.gaveta,dialog) { background:var(--vidro) }
+.camadas-editor { position:fixed; inset:0; z-index:30; display:grid; grid-template-rows:minmax(0,1fr) auto; background:#143b55; color:#153752; overflow:hidden; }
+.camadas-preview { min-height:0; position:relative; display:grid; place-items:center; background:linear-gradient(#163c5366,#163c5322),url('./assets/armario/casa.webp') center/100% 100%; }
+.camadas-preview h2 {position:absolute; top:8px; margin:0; color:#fff; text-shadow:0 2px 4px #143752; font:600 26px Fredoka,sans-serif}
+.camadas-preview canvas {height:88%; width:auto; max-width:80%; object-fit:contain; margin-top:18px; filter:drop-shadow(0 4px 4px #38190066)}
+.camadas-preview output {position:absolute; bottom:8px; background:#123d58; color:#fff; padding:5px 12px; border-radius:12px}
+.camadas-preview output:empty {display:none}
+.camadas-painel {background:#fff4d8; border-radius:24px 24px 0 0; border-top:3px solid #ffdc79; padding:10px 12px max(12px,env(safe-area-inset-bottom)); display:grid; gap:8px}
+.camadas-painel nav {display:flex; gap:5px; overflow-x:auto; overscroll-behavior-x:contain}
+.camadas-painel nav button {flex:0 0 78px; display:grid; justify-items:center; gap:2px; padding:4px; border:2px solid #d7b778; border-radius:12px; background:#fffdf5; font:600 12px Fredoka,sans-serif}
+.camadas-painel nav img {width:36px; height:36px; object-fit:contain}
+.camadas-painel button[aria-pressed=true] {background:#c4edff; border-color:#146691; box-shadow:inset 0 0 0 1px #146691}
+.camadas-opcoes {display:flex; gap:6px; overflow-x:auto; min-height:50px; align-items:center}
+.camadas-opcoes button {flex:0 0 auto; padding:8px 12px; border:2px solid #d7b778; border-radius:14px; background:white; font:600 15px Fredoka,sans-serif}
+.camadas-painel footer {display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.camadas-painel footer button, .oficina .mm-novo-editor {padding:8px; border:2px solid #145471; border-radius:20px; background:#fff; color:#143752; font:600 15px Fredoka,sans-serif}
+.camadas-painel footer [data-salvar] {background:#08745d;color:#fff}
+.camadas-painel footer [disabled] {opacity:.5}
+.oficina .mm-novo-editor {min-height:38px; background:#e5f6fb}
+.oficina .camadas-opcoes button {padding:8px 12px; min-width:64px; margin-right:3px}
+.oficina .camadas-painel nav button {padding:4px; min-width:78px}
+.oficina .camadas-painel footer button {display:flex;align-items:center;justify-content:center;gap:5px}
+.oficina .camadas-painel footer img {width:30px;height:30px;object-fit:contain}

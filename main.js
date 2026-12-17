@@ -589,7 +589,7 @@ function renderJogos() {
   <section class="page console-catalog mundo-jogos">
     <a class="back" href="#/inicio">← Início</a>
     <div class="hero">
-      <img class="mm-games-heading" src="./assets/icones-hd-03/06-icone-jogos.png" alt="" />
+      <img class="mm-games-heading" src="./assets/ord-15-06/v1/icone-jogos.png" alt="" />
       <h1>Mundo dos Jogos ${speakBtn("sistema.inicio.cartao3.titulo")} ${speakBtn("ano.secao.jogos")}</h1>
 
     </div>
@@ -605,7 +605,7 @@ function renderJogos() {
       </div>
     </article>
     <article class="jogo-card" role="button" tabindex="0" data-go="#/trilha">
-      ${iconRgba("./assets/ord-mm-017/v01/icones-jogos/trilha-do-tesouro.png")}
+      ${iconRgba("./assets/ord-15-06/v1/icone-trilha.png")}
       <h2>Trilha do Tesouro</h2>
     </article>
     <article class="jogo-card" role="button" tabindex="0" data-href="${tabuleiroUrl()}">
@@ -765,7 +765,7 @@ function renderAno(idStr) {
         <span class="foot">Jogar → ${speakBtn("ano.jogo.botao")}</span>
       </article>
       <article class="card-mod mm-glass" role="button" tabindex="0" data-go="#/trilha?ano=${ano.id}&amp;mat=${encodeURIComponent(filtro)}">
-        ${iconRgba("./assets/ord-mm-017/v01/icones-jogos/trilha-do-tesouro.png", "sm")}
+        ${iconRgba("./assets/ord-15-06/v1/icone-trilha.png", "sm")}
         <h3>Trilha do Tesouro</h3>
       </article>
       <article class="card-mod mm-glass" role="button" tabindex="0" data-href="${tabuleiroUrl({ anoId: ano.id })}"
